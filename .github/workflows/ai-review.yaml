@@ -133,7 +133,8 @@ jobs:
           if [[ "$HEAD_REF" == renovate/* ]]; then
             files+=(.agents/skills/renovate-review/SKILL.md)
           fi
-          : > "$out"
+          printf 'The pull request under review is #%s (head branch %s).\n\n' \
+            "$PR_NUMBER" "$HEAD_REF" > "$out"
           for f in "${files[@]}"; do
             if [[ ! -f "$f" ]]; then
               echo "::error::review instructions file missing: $f" >&2
@@ -149,6 +150,7 @@ jobs:
           echo "path=$out" >> "$GITHUB_OUTPUT"
         env:
           HEAD_REF: ${{ steps.pr.outputs.head_ref }}
+          PR_NUMBER: ${{ steps.pr.outputs.pr_number }}
 
       - name: AI PR Review
         id: review

@@ -100,14 +100,6 @@ nodes:
             addresses:
               - 192.168.10.13/32
 
-# # Global patches
-# patches:
-#   - "@./patches/global/machine-files.yaml"
-#   - "@./patches/global/machine-kubelet.yaml"
-#   - "@./patches/global/machine-network.yaml"
-#   - "@./patches/global/machine-sysctls.yaml"
-#   - "@./patches/global/machine-time.yaml"
-
 # Controller patches
 controlPlane:
   nodeLabels:

@@ -41,8 +41,8 @@ spec:
         containers:
           app:
             image:
-              repository: ghcr.io/teslamate-org/teslamate
-              tag: main@sha256:4f9e952a6f902cb9eecda6170fc3d127fe9efdbac9fdcbe064aecca3040bb60a
+              repository: docker.io/teslamate/teslamate
+              tag: 4.5.0@sha256:a285b02171a789cf2af5075502d2ec9034b58a42db777a30ae86aef2d0c12af4
             envFrom:
               - secretRef:
                   name: teslamate-secret

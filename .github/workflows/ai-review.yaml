@@ -8,11 +8,8 @@ name: "AI Review"
 # sharing github-actions[bot] with flux-diff.yaml once overwrote a Flux Diff
 # comment (04-01-SUMMARY.md), so the trigger stays tied to the separate App.
 #
-# auto-merge: merges an AI-approved PR from AUTOMERGE_AUTHORS once Exclusion
-# Check (and Flux Diff when kubernetes/** changed) pass and the PR has no
-# gate/human-required label (hard exclusion or circuit breaker). The merge is
-# made with the App token so the push to main triggers health-gate.yaml, which
-# owns rollback via the revert-bot App. See docs/sre-agent/AUTOMERGE-OWNER.md.
+# Advisory only: this review never merges anything. Merging is done by a
+# human or by Renovate automerge.
 on:
   pull_request_target:
     types: [opened, reopened, synchronize, ready_for_review]
@@ -51,12 +48,6 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-    outputs:
-      verdict: ${{ steps.review.outputs.verdict }}
-      draft: ${{ steps.pr.outputs.draft }}
-      head_sha: ${{ steps.pr.outputs.head_sha }}
-      pr_number: ${{ steps.pr.outputs.pr_number }}
-      repo: ${{ steps.pr.outputs.repo }}
     steps:
       - name: Exchange ai-review App token
         id: app-token
@@ -170,87 +161,3 @@ jobs:
           else
             echo "tool-harness.md not found (tool_mode may be off, or the loop degraded before any call)"
           fi
-
-  auto-merge:
-    name: AI Auto-merge
-    needs: review
-    if: >-
-      needs.review.outputs.verdict == 'approve' &&
-      needs.review.outputs.draft != 'true' &&
-      needs.review.outputs.repo == github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions: {}
-    env:
-      AUTOMERGE_AUTHORS: "renovate[bot]"
-      REPO: ${{ needs.review.outputs.repo }}
-      PR_NUMBER: ${{ needs.review.outputs.pr_number }}
-      HEAD_SHA: ${{ needs.review.outputs.head_sha }}
-    steps:
-      - name: Exchange ai-review App token
-        id: app-token
-        uses: >-
-          actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1
-        with:
-          app-id: ${{ secrets.AI_REVIEW_APP_ID }}
-          private-key: ${{ secrets.AI_REVIEW_APP_PRIVATE_KEY }}
-          permission-contents: write
-          permission-pull-requests: write
-          permission-checks: read
-
-      - name: Wait for gates, then merge
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: |
-          set -euo pipefail
-          pr() { gh api "repos/${REPO}/pulls/${PR_NUMBER}"; }
-
-          AUTHOR=$(pr | jq -r '.user.login')
-          if ! tr ',' '\n' <<<"$AUTOMERGE_AUTHORS" | grep -qxF "$AUTHOR"; then
-            echo "::notice::Author ${AUTHOR} is not in AUTOMERGE_AUTHORS; leaving PR #${PR_NUMBER} for the owner."
-            exit 0
-          fi
-
-          REQUIRED=("Exclusion Check")
-          if gh api --paginate "repos/${REPO}/pulls/${PR_NUMBER}/files" --jq '.[].filename' \
-               | grep -q '^kubernetes/'; then
-            REQUIRED+=("Flux Diff (kubernetes, helmrelease)" "Flux Diff (kubernetes, kustomization)")
-          fi
-
-          deadline=$((SECONDS + 900))
-          while :; do
-            RUNS=$(gh api "repos/${REPO}/commits/${HEAD_SHA}/check-runs?per_page=100" --jq '.check_runs')
-            pending=0
-            for name in "${REQUIRED[@]}"; do
-              state=$(jq -r --arg n "$name" \
-                '[.[] | select(.name == $n)] | max_by(.id) // {} | "\(.status // "missing")/\(.conclusion // "")"' \
-                <<<"$RUNS")
-              case "$state" in
-                completed/success) ;;
-                completed/*)
-                  echo "::notice::${name} is ${state}; leaving PR #${PR_NUMBER} for the owner."
-                  exit 0 ;;
-                *) pending=1 ;;
-              esac
-            done
-            [ "$pending" -eq 0 ] && break
-            if [ "$SECONDS" -ge "$deadline" ]; then
-              echo "::notice::Gates did not finish within 15 minutes; leaving PR #${PR_NUMBER} for the owner."
-              exit 0
-            fi
-            sleep 30
-          done
-
-          PR_JSON=$(pr)
-          if jq -e '[.labels[].name] | index("gate/human-required")' <<<"$PR_JSON" >/dev/null; then
-            echo "::notice::PR #${PR_NUMBER} is labelled gate/human-required (hard exclusion or circuit breaker)."
-            exit 0
-          fi
-          if [ "$(jq -r '.state' <<<"$PR_JSON")" != "open" ] || [ "$(jq -r '.draft' <<<"$PR_JSON")" = "true" ]; then
-            echo "::notice::PR #${PR_NUMBER} is no longer an open, ready PR."
-            exit 0
-          fi
-
-          # --match-head-commit refuses the merge if anything was pushed after the review.
-          gh pr merge "$PR_NUMBER" --repo "$REPO" --squash --match-head-commit "$HEAD_SHA"
-          echo "::notice::Merged PR #${PR_NUMBER} at ${HEAD_SHA}; health-gate.yaml now watches the rollout."

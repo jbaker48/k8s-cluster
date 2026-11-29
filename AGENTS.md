@@ -94,6 +94,7 @@ Run `task validate:all` before proposing a change. CI runs `flux-diff` (rendered
 Skills live in `.agents/skills/` (`.claude/skills` links to it).
 
 - Reviewing a Renovate or dependency PR: use `renovate-review`.
+- Reviewing any PR (the AI Review workflow loads this): follow `.agents/instructions/pr-review.instructions.md`.
 
 ## Workflow
 

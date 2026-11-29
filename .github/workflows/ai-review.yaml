@@ -94,12 +94,13 @@ jobs:
         id: pr
         run: |
           set -euo pipefail
-          gh pr view "$PR_NUMBER" --repo "$REPO" \
-            --json isDraft,baseRefOid,headRefOid \
-            --jq '"draft=\(.isDraft)\nbase_sha=\(.baseRefOid)\nhead_sha=\(.headRefOid)"' \
-            >> "$GITHUB_OUTPUT"
-          echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
-          echo "repo=$REPO" >> "$GITHUB_OUTPUT"
+          {
+            gh pr view "$PR_NUMBER" --repo "$REPO" \
+              --json isDraft,baseRefOid,headRefOid \
+              --jq '"draft=\(.isDraft)\nbase_sha=\(.baseRefOid)\nhead_sha=\(.headRefOid)"'
+            echo "pr_number=$PR_NUMBER"
+            echo "repo=$REPO"
+          } >> "$GITHUB_OUTPUT"
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.number }}

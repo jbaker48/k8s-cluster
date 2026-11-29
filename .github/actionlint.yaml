@@ -1,0 +1,5 @@
+---
+# Custom runner labels for actionlint (self-hosted ARC runner scale sets).
+self-hosted-runner:
+  labels:
+    - k8s-cluster-ci

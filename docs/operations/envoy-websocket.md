@@ -60,22 +60,22 @@ ports:
     port: 8123
 ```
 
-This is set via the HelmRelease in `kubernetes/apps/home/home-assistant/app/helmrelease.yaml`.
+This is set via the HelmRelease in `kubernetes/apps/home/home-assistant-v2/app/helmrelease.yaml`.
 
 ### 3. Per-Service BackendTrafficPolicy (Recommended)
 
-For applications with mixed HTTP/WebSocket traffic, create a dedicated `BackendTrafficPolicy`. See `kubernetes/apps/home/home-assistant/app/backendtrafficpolicy.yaml`:
+For applications with mixed HTTP/WebSocket traffic, create a dedicated `BackendTrafficPolicy`. See `kubernetes/apps/home/home-assistant-v2/app/backendtrafficpolicy.yaml`:
 
 ```yaml
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: BackendTrafficPolicy
 metadata:
-  name: home-assistant
+  name: home-assistant-v2
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
-      name: home-assistant-app
+      name: home-assistant-v2
   httpUpgrade:
     - type: websocket
   circuitBreaker:
@@ -110,7 +110,7 @@ The `appProtocol` on the Service and `httpUpgrade` on the BackendTrafficPolicy a
 
 Any application that uses WebSocket connections:
 
-- **Home Assistant** (`home/home-assistant`) — Real-time UI updates
+- **Home Assistant** (`home/home-assistant-v2`) — Real-time UI updates
 - **Grafana** (`observability/grafana`) — Live dashboard updates
 - **Open WebUI** (`ai/openwebui`) — Chat streaming
 
@@ -130,5 +130,5 @@ Or in browser: DevTools > Network > WS tab — verify `101 Switching Protocols`.
 | File | Purpose |
 |------|---------|
 | `kubernetes/apps/network/envoy-gateway/app/envoy.yaml` | ALPN order, global BackendTrafficPolicy, ClientTrafficPolicy, Gateways |
-| `kubernetes/apps/home/home-assistant/app/backendtrafficpolicy.yaml` | HA-specific WebSocket + circuit breaker policy |
-| `kubernetes/apps/home/home-assistant/app/helmrelease.yaml` | Service `appProtocol: gateway.envoyproxy.io/ws` |
+| `kubernetes/apps/home/home-assistant-v2/app/backendtrafficpolicy.yaml` | HA-specific WebSocket + circuit breaker policy |
+| `kubernetes/apps/home/home-assistant-v2/app/helmrelease.yaml` | Service `appProtocol: gateway.envoyproxy.io/ws` |

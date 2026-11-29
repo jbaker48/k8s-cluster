@@ -69,7 +69,7 @@ Before rebuilding, ensure these files exist:
 ```bash
 # Snapshot all VolSync-enabled apps
 task volsync:snapshot NS=media APP=plex
-task volsync:snapshot NS=home APP=home-assistant
+task volsync:snapshot NS=home APP=home-assistant-v2
 # ... repeat for all apps with VolSync
 
 # Verify backups completed
@@ -295,7 +295,7 @@ Once storage is healthy, restore application data:
 task volsync:restore NS=media APP=plex PREVIOUS=3
 
 # Example: Restore Home Assistant
-task volsync:restore NS=home APP=home-assistant PREVIOUS=1
+task volsync:restore NS=home APP=home-assistant-v2 PREVIOUS=1
 ```
 
 ---

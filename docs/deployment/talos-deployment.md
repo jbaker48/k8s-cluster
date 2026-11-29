@@ -62,7 +62,7 @@ task bootstrap:flux
 
 ### Talos Configuration
 - `kubernetes/bootstrap/talos/talconfig.yaml` - Main cluster configuration
-- `kubernetes/bootstrap/talos/patches/` - Node-specific patches
+- All Talos patches are inline under `patches:` in `talconfig.yaml` (there is no separate patches directory)
 
 ### Bootstrap Applications
 - `kubernetes/bootstrap/helmfile.yaml` - Essential cluster components

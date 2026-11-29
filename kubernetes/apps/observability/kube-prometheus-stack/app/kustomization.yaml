@@ -6,3 +6,4 @@ resources:
   - ./helmrelease.yaml
   - ./etcd-health.yaml
   - ./home-assistant-node-health.yaml
+  - ./node-thermals.yaml

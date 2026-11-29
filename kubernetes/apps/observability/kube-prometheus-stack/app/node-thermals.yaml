@@ -1,0 +1,60 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.devbu.io/prometheusrule_v1.json
+# CPU temperature and thermal-throttling alerts (#1242). talos02/03
+# (i5-8259U, TjMax 100C) ran at 85-100C for days and talos03 hung on boot
+# with a heat warning, all without an alert.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: node-thermals
+spec:
+  groups:
+    - name: node-thermals
+      rules:
+        # coretemp temp1 is the CPU package sensor on these nodes.
+        # Normal: talos01 ~60C, talos02 ~61C, talos03 ~74C.
+        - alert: NodeCPUTemperatureHigh
+          annotations:
+            summary: >-
+              {{ $labels.kubernetes_node }} CPU package is at
+              {{ $value }}C.
+            description: >-
+              Sustained CPU temperature above 90C (TjMax is 100C). Check
+              etcd CPU first (EtcdHighCPU, #1242), then node load, fans
+              and airflow.
+          expr: |-
+            node_hwmon_temp_celsius{chip=~".*coretemp.*", sensor="temp1"} > 90
+          for: 10m
+          labels:
+            severity: warning
+        - alert: NodeCPUTemperatureCritical
+          annotations:
+            summary: >-
+              {{ $labels.kubernetes_node }} CPU package is at
+              {{ $value }}C, close to TjMax.
+            description: >-
+              The CPU is about to throttle hard or hang (talos03 hung on
+              boot with a heat warning). Avoid drains, upgrades and
+              reboots of other nodes until it cools down.
+          expr: |-
+            node_hwmon_temp_celsius{chip=~".*coretemp.*", sensor="temp1"} >= 97
+          for: 5m
+          labels:
+            severity: critical
+        # Normal is ~0.02 throttle events/s per node. talos02 averaged
+        # ~15/s on CPU0 alone while overheating.
+        - alert: NodeCPUThermalThrottling
+          annotations:
+            summary: >-
+              {{ $labels.kubernetes_node }} CPU is thermally throttling
+              ({{ $value | humanize }} events/s).
+            description: >-
+              The CPU keeps hitting its thermal limit and slowing down.
+              See NodeCPUTemperatureHigh and #1242.
+          expr: |-
+            sum by (kubernetes_node) (
+              rate(node_cpu_core_throttles_total[10m])
+            ) > 1
+          for: 30m
+          labels:
+            severity: warning

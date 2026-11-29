@@ -1,0 +1,47 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.devbu.io/prometheusrule_v1.json
+# etcd alerts that the kube-prometheus-stack defaults do not cover (#1242).
+# The defaults missed etcd burning ~2.5 cores on talos02/03 for hours while
+# redialling peer IDs that no longer existed.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: etcd-health
+spec:
+  groups:
+    - name: etcd-health
+      rules:
+        # Normal load is ~0.1 core per member. The phantom-peer loop ran at
+        # ~2.5 cores and overheated the i5-8259U nodes into constant throttling.
+        - alert: EtcdHighCPU
+          annotations:
+            summary: >-
+              etcd on {{ $labels.instance }} is using
+              {{ $value | humanize }} CPU cores.
+            description: >-
+              etcd normally uses about 0.1 core. Check the member's log for
+              repeated peer errors, e.g.
+              `talosctl -n <node-ip> logs etcd --tail 500 | grep -c 'ID mismatch'`.
+              A stuck peer list on another member is cleared by rebooting that
+              member (Talos cannot restart etcd via its API). See #1242.
+          expr: |-
+            rate(process_cpu_seconds_total{job="kube-etcd"}[10m]) > 0.5
+          for: 15m
+          labels:
+            severity: warning
+        # etcdMembersDown and friends fire on up == 0, but evaluate to nothing
+        # if the kube-etcd target disappears entirely (ServiceMonitor or
+        # endpoints gone), which would silently blind every etcd alert.
+        - alert: EtcdMetricsAbsent
+          annotations:
+            summary: Prometheus has no healthy kube-etcd scrape target.
+            description: >-
+              No kube-etcd target is up, so every etcd alert is blind. Check
+              that etcd runs with `listen-metrics-urls: http://0.0.0.0:2381`
+              (talconfig.yaml) and that the kube-prometheus-stack-kube-etcd
+              ServiceMonitor has endpoints.
+          expr: |-
+            absent(up{job="kube-etcd"} == 1)
+          for: 15m
+          labels:
+            severity: warning

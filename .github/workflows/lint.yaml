@@ -35,7 +35,8 @@ jobs:
           files_ignore: |
             **/*.sops.yaml
             **/*.sops.yml
-          separator: "\n"
+          json: true
+          escape_json: false
 
       - name: Install yamllint
         if: steps.changed.outputs.any_changed == 'true'
@@ -55,7 +56,7 @@ jobs:
           else
             config_args=(-d "$config")
           fi
-          mapfile -t files <<< "$CHANGED_FILES"
+          mapfile -t files < <(jq -r '.[]' <<< "$CHANGED_FILES")
           yamllint "${config_args[@]}" --format github "${files[@]}"
 
   actionlint:
@@ -79,4 +80,4 @@ jobs:
         if: steps.changed.outputs.any_changed == 'true'
         run: |
           set -euo pipefail
-          docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color
+          docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color -config-file .github/actionlint.yaml

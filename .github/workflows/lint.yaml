@@ -48,16 +48,8 @@ jobs:
           CHANGED_FILES: ${{ steps.changed.outputs.all_changed_files }}
         run: |
           set -euo pipefail
-          config='{extends: relaxed, rules: {line-length: disable, document-start: {present: true}}}'
-          if [ -f .yamllint.yaml ]; then
-            config_args=(-c .yamllint.yaml)
-          elif [ -f .yamllint ]; then
-            config_args=(-c .yamllint)
-          else
-            config_args=(-d "$config")
-          fi
           mapfile -t files < <(jq -r '.[]' <<< "$CHANGED_FILES")
-          yamllint "${config_args[@]}" --format github "${files[@]}"
+          yamllint -c .yamllint.yaml --format github "${files[@]}"
 
   actionlint:
     name: actionlint

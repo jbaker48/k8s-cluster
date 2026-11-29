@@ -1,0 +1,14 @@
+---
+# Shared by `task validate:yaml` and the lint workflow (.github/workflows/lint.yaml).
+extends: relaxed
+
+ignore: |
+  *.sops.yaml
+  *.sops.yml
+  # Rendered by talhelper; gitignored and holds machine secrets.
+  kubernetes/bootstrap/talos/clusterconfig/
+
+rules:
+  line-length: disable
+  document-start:
+    present: true

@@ -48,6 +48,12 @@ spec:
                 nodeAffinityType:
                   - requiredDuringSchedulingIgnoredDuringExecution
             - name: RemovePodsViolatingNodeTaints
+              args:
+                # Cilium taints a node while its agent restarts (upgrades,
+                # reboots). Evicting on that transient taint emptied talos02
+                # during the 1.19 rollout (#1236).
+                excludedTaints:
+                  - node.cilium.io/agent-not-ready
             - name: RemovePodsViolatingTopologySpreadConstraint
               args:
                 constraints:

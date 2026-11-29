@@ -1,0 +1,7 @@
+[
+  {
+    "id": "konflate",
+    "command": ["python3", ".github/scripts/konflate_evidence.py"],
+    "timeout_sec": 45
+  }
+]

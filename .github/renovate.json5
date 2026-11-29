@@ -167,6 +167,9 @@
       }
     },
     // auto-merge allowlist
+    // Allowlist rules put their updates in one "safe updates" group (overriding the non-major
+    // groups above) so a single excluded package can't block automerge of a whole group PR.
+    // Their negations mirror the hard exclusions at the bottom; keep them in sync.
     // No branch protection exists on main, so Renovate must verify status checks itself:
     // ignoreTests=false and platformAutomerge=false are required on every allowlist rule.
     {
@@ -178,6 +181,19 @@
         "/^ghcr\\.io\\/bjw-s\\//",
         "/^ghcr\\.io\\/bjw-s-labs\\//"
       ],
+      "matchFileNames": [
+        "!kubernetes/bootstrap/**",
+        "!kubernetes/apps/kube-system/cilium/**",
+        "!kubernetes/apps/flux-system/flux/**",
+        "!kubernetes/flux/repositories/helm/cilium.yaml",
+        "!kubernetes/flux/repositories/helm/fluxcd-community.yaml",
+        "!**/talconfig.yaml",
+        "!**/talenv.yaml"
+      ],
+      "groupName": "safe updates",
+      "group": {
+        "commitMessageTopic": "{{{groupName}}}"
+      },
       "automerge": true,
       "automergeType": "pr",
       "platformAutomerge": false,
@@ -188,6 +204,15 @@
       "matchDatasources": ["docker", "helm"],
       "matchUpdateTypes": ["patch"],
       "matchPackageNames": [
+        "!/siderolabs\\//",
+        "!/(^|/)talos(ctl)?$/",
+        "!/(^|/)installer$/",
+        "!/(^|/)kube(rnetes|let|-apiserver|-controller-manager|-scheduler|-proxy|ctl)$/",
+        "!/^registry\\.k8s\\.io\\//",
+        "!/cilium/",
+        "!/fluxcd/",
+        "!/flux-operator/",
+        "!/flux-instance/",
         "!/cloudnative-pg/",
         "!/cnpg/",
         "!/postgres/",
@@ -217,6 +242,19 @@
         "!/actions-runner/",
         "!/gha-runner-scale-set/"
       ],
+      "matchFileNames": [
+        "!kubernetes/bootstrap/**",
+        "!kubernetes/apps/kube-system/cilium/**",
+        "!kubernetes/apps/flux-system/flux/**",
+        "!kubernetes/flux/repositories/helm/cilium.yaml",
+        "!kubernetes/flux/repositories/helm/fluxcd-community.yaml",
+        "!**/talconfig.yaml",
+        "!**/talenv.yaml"
+      ],
+      "groupName": "safe updates",
+      "group": {
+        "commitMessageTopic": "{{{groupName}}}"
+      },
       "automerge": true,
       "automergeType": "pr",
       "platformAutomerge": false,

@@ -42,7 +42,7 @@ tasks:
 
   validate:yaml:
     desc: Validate YAML syntax using yamllint
-    cmd: yamllint kubernetes/
+    cmd: yamllint -c .yamllint.yaml kubernetes/
     preconditions:
       - which yamllint
 

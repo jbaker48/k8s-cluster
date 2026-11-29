@@ -13,9 +13,9 @@ All workers stay in the named worktree and scope, report changed files, commands
 | `agent:flux-core` | `kubernetes/flux/**`, `components/`, `templates/`, `bootstrap/helmfile.yaml` | `task validate:all`; `flux build ks` where possible | **high** |
 | `agent:secrets` | `*.sops.yaml`, ExternalSecrets | edit only via `sops`; never print plaintext; ExternalSecret keys exist in Doppler | **high** for sops |
 | `agent:ci-platform` | `.github/**`, `scripts/`, `.taskfiles/`, docs | actionlint; shellcheck; `task validate:yaml`; never widen permissions or loosen exclusion/health gates | safeguard edits **high** |
-| `agent:sre-agent` | exclusion-gate, ai-review, health-gate, revert-bot | as ci-platform, plus the live proofs in `docs/sre-agent/` | **high** |
+| `agent:sre-agent` | ai-review (advisory), Renovate automerge rules | as ci-platform; see the merge policy in `AGENTS.md` | **high** |
 
-High-risk = any path in `.github/exclusion-gate.yaml` plus rook-ceph, sops files, and any change weakening exclusion-gate, health-gate, NetworkPolicy, CI or review. It gets Luna + Astra + Opus review and stops at an owner PR.
+High-risk = Talos, Kubernetes, Cilium, Flux and storage paths plus sops files, and any change widening Renovate automerge or weakening NetworkPolicy, CI or review. It gets Luna + Astra + Opus review and stops at an owner PR.
 
 ## Validation commands
 

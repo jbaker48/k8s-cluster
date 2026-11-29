@@ -9,7 +9,7 @@
   ],
   "dependencyDashboard": true,
   "dependencyDashboardTitle": "Renovate Dashboard 🤖",
-  // The AI-review pipeline is the sole auto-merge owner; see docs/sre-agent/AUTOMERGE-OWNER.md.
+  // Auto-merge is opt-in per packageRule below; Renovate itself (not GitHub platform auto-merge) verifies CI before merging.
   "automerge": false,
   "suppressNotifications": ["prEditedNotification", "prIgnoreNotification"],
   "rebaseWhen": "conflicted",
@@ -42,7 +42,7 @@
   "commitMessageTopic": "{{depName}}",
   "commitMessageExtra": "to {{newVersion}}",
   "commitMessageSuffix": "",
-  // package rules
+  // package rules (later rules win, so the hard exclusions are kept last)
   "packageRules": [
     // Release age
     {
@@ -52,31 +52,31 @@
     },
     // Manual-only upgrades complement the deterministic exclusion gate.
     {
-      "description": "Talos package updates require dashboard approval and complement .github/exclusion-gate.yaml; the deterministic gate remains authoritative.",
+      "description": "Talos package updates require dashboard approval; never automerged.",
       "matchPackageNames": ["/siderolabs\\//"],
       "dependencyDashboardApproval": true,
       "automerge": false
     },
     {
-      "description": "Talos bootstrap updates require dashboard approval and complement .github/exclusion-gate.yaml; the deterministic gate remains authoritative.",
+      "description": "Talos bootstrap updates require dashboard approval; never automerged.",
       "matchFileNames": ["kubernetes/bootstrap/talos/**"],
       "dependencyDashboardApproval": true,
       "automerge": false
     },
     {
-      "description": "Kubernetes component updates require dashboard approval and complement .github/exclusion-gate.yaml; the deterministic gate remains authoritative.",
+      "description": "Kubernetes component updates require dashboard approval; never automerged.",
       "matchPackageNames": ["/(^|/)kube(let|-apiserver|-controller-manager|-scheduler|-proxy|ctl)$/"],
       "dependencyDashboardApproval": true,
       "automerge": false
     },
     {
-      "description": "Cilium package updates require dashboard approval and complement .github/exclusion-gate.yaml; the deterministic gate remains authoritative.",
+      "description": "Cilium package updates require dashboard approval; never automerged.",
       "matchPackageNames": ["/cilium/"],
       "dependencyDashboardApproval": true,
       "automerge": false
     },
     {
-      "description": "Cilium bootstrap and Flux updates require dashboard approval and complement .github/exclusion-gate.yaml; the deterministic gate remains authoritative.",
+      "description": "Cilium bootstrap and Flux updates require dashboard approval; never automerged.",
       "matchFileNames": [
         "kubernetes/apps/kube-system/cilium/**",
         "kubernetes/flux/repositories/helm/cilium.yaml"
@@ -99,7 +99,7 @@
       "groupName": "non-major container images",
       "matchDatasources": ["docker"],
       "matchUpdateTypes": ["minor", "patch", "digest"],
-      "matchPackageNames": ["*", "!/siderolabs\\//", "!/cilium/", "!/(^|/)kube(let|-apiserver|-controller-manager|-scheduler|-proxy|ctl)$/", "!/fluxcd/", "!/(^|/)charts?//"],
+      "matchPackageNames": ["!/siderolabs\\//", "!/cilium/", "!/(^|/)kube(let|-apiserver|-controller-manager|-scheduler|-proxy|ctl)$/", "!/fluxcd/", "!/(^|/)charts?//"],
       "group": {
         "commitMessageTopic": "{{{groupName}}}"
       }
@@ -109,7 +109,7 @@
       "groupName": "non-major helm charts",
       "matchDatasources": ["helm"],
       "matchUpdateTypes": ["minor", "patch"],
-      "matchPackageNames": ["*", "!/siderolabs\\//", "!/cilium/", "!/(^|/)kube(let|-apiserver|-controller-manager|-scheduler|-proxy|ctl)$/", "!/fluxcd/"],
+      "matchPackageNames": ["!/siderolabs\\//", "!/cilium/", "!/(^|/)kube(let|-apiserver|-controller-manager|-scheduler|-proxy|ctl)$/", "!/fluxcd/"],
       "group": {
         "commitMessageTopic": "{{{groupName}}}"
       }
@@ -165,6 +165,71 @@
       "group": {
         "commitMessageTopic": "{{{groupName}}} group"
       }
+    },
+    // auto-merge allowlist
+    // No branch protection exists on main, so Renovate must verify status checks itself:
+    // ignoreTests=false and platformAutomerge=false are required on every allowlist rule.
+    {
+      "description": "Auto-merge container image digest updates from trusted publishers once CI passes.",
+      "matchDatasources": ["docker"],
+      "matchUpdateTypes": ["digest"],
+      "matchPackageNames": [
+        "/^ghcr\\.io\\/home-operations\\//",
+        "/^ghcr\\.io\\/bjw-s\\//",
+        "/^ghcr\\.io\\/bjw-s-labs\\//"
+      ],
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": false,
+      "ignoreTests": false
+    },
+    {
+      "description": "Auto-merge patch updates of container images and Helm charts once CI passes. Stateful, storage, database, certificate, secret, ingress/DNS and node-level infrastructure packages are excluded and stay manual.",
+      "matchDatasources": ["docker", "helm"],
+      "matchUpdateTypes": ["patch"],
+      "matchPackageNames": [
+        "!/cloudnative-pg/",
+        "!/cnpg/",
+        "!/postgres/",
+        "!/dragonfly/",
+        "!/redis/",
+        "!/influxdb/",
+        "!/miroir/",
+        "!/piraeus/",
+        "!/drbd/",
+        "!/openebs/",
+        "!/volsync/",
+        "!/backube/",
+        "!/restic/",
+        "!/cert-manager/",
+        "!/jetstack/",
+        "!/external-secrets/",
+        "!/envoy/",
+        "!/coredns/",
+        "!/spegel/",
+        "!/external-dns/",
+        "!/k8s-gateway/",
+        "!/cloudflared/",
+        "!/kyverno/",
+        "!/csi-driver-nfs/",
+        "!/node-feature-discovery/",
+        "!/descheduler/",
+        "!/actions-runner/",
+        "!/gha-runner-scale-set/"
+      ],
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": false,
+      "ignoreTests": false
+    },
+    {
+      "description": "Auto-merge GitHub Actions minor, patch and digest updates once CI passes.",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": false,
+      "ignoreTests": false
     },
     // commit message topics
     {
@@ -278,6 +343,41 @@
     {
       "matchManagers": ["github-actions"],
       "addLabels": ["renovate/github-action"]
+    },
+    // hard exclusions: keep LAST so they override every auto-merge rule above
+    {
+      "description": "Never auto-merge Talos, Kubernetes, Cilium or Flux packages (by name).",
+      "matchPackageNames": [
+        "/siderolabs\\//",
+        "/(^|/)talos(ctl)?$/",
+        "/(^|/)installer$/",
+        "/(^|/)kube(rnetes|let|-apiserver|-controller-manager|-scheduler|-proxy|ctl)$/",
+        "/^kubernetes\\/kubernetes$/",
+        "/^registry\\.k8s\\.io\\//",
+        "/cilium/",
+        "/fluxcd/",
+        "/flux-operator/",
+        "/flux-instance/"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "Never auto-merge changes to Talos bootstrap config, bootstrap helmfile, or the Cilium and Flux app directories.",
+      "matchFileNames": [
+        "kubernetes/bootstrap/**",
+        "kubernetes/apps/kube-system/cilium/**",
+        "kubernetes/apps/flux-system/flux/**",
+        "kubernetes/flux/repositories/helm/cilium.yaml",
+        "kubernetes/flux/repositories/helm/fluxcd-community.yaml",
+        "**/talconfig.yaml",
+        "**/talenv.yaml"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "Never auto-merge major updates.",
+      "matchUpdateTypes": ["major"],
+      "automerge": false
     }
   ],
   // custom managers

@@ -1,3 +1,5 @@
+> **Archived.** The staged auto-merge / health-gate / exclusion-gate design described here is superseded by issue #1248 (simplified PR merge and test pipeline). These docs are kept for history only; see `AGENTS.md` for the current merge policy.
+
 # SRE Agent: staged Renovate/PR auto-merge
 
 This directory contains archived GSD `.planning/` reference material and the current auto-merge policy. Live issue tracking is in GitHub issues; `k8s-*` IDs below are retired Beads IDs (auto-merge go-live is #1201).

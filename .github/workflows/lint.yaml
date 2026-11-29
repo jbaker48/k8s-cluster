@@ -1,0 +1,82 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: "Lint"
+
+on:
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  yamllint:
+    name: yamllint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Get changed YAML files
+        id: changed
+        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
+        with:
+          files: |
+            **/*.yaml
+            **/*.yml
+          files_ignore: |
+            **/*.sops.yaml
+            **/*.sops.yml
+          separator: "\n"
+
+      - name: Install yamllint
+        if: steps.changed.outputs.any_changed == 'true'
+        run: pip install --user yamllint==1.38.0
+
+      - name: Run yamllint
+        if: steps.changed.outputs.any_changed == 'true'
+        env:
+          CHANGED_FILES: ${{ steps.changed.outputs.all_changed_files }}
+        run: |
+          set -euo pipefail
+          config='{extends: relaxed, rules: {line-length: disable, document-start: {present: true}}}'
+          if [ -f .yamllint.yaml ]; then
+            config_args=(-c .yamllint.yaml)
+          elif [ -f .yamllint ]; then
+            config_args=(-c .yamllint)
+          else
+            config_args=(-d "$config")
+          fi
+          mapfile -t files <<< "$CHANGED_FILES"
+          yamllint "${config_args[@]}" --format github "${files[@]}"
+
+  actionlint:
+    name: actionlint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Get changed workflow files
+        id: changed
+        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
+        with:
+          files: |
+            .github/workflows/**
+
+      - name: Run actionlint
+        if: steps.changed.outputs.any_changed == 'true'
+        run: |
+          set -euo pipefail
+          docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color

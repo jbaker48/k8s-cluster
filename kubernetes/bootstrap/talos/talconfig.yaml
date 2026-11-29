@@ -215,10 +215,21 @@ controlPlane:
       kind: KubeProxyConfig
       enabled: false
 
-    # Spread pods across nodes by default
+    # Serve kube-controller-manager metrics (10257) on the node IP for the
+    # kube-prometheus-stack ServiceMonitor; the default is 127.0.0.1 (#1242).
+    - |-
+      apiVersion: v1alpha1
+      kind: KubeControllerManagerConfig
+      extraArgs:
+        bind-address: 0.0.0.0
+
+    # Spread pods across nodes by default.
+    # bind-address serves scheduler metrics (10259) on the node IP (#1242).
     - |-
       apiVersion: v1alpha1
       kind: KubeSchedulerConfig
+      extraArgs:
+        bind-address: 0.0.0.0
       config:
         apiVersion: kubescheduler.config.k8s.io/v1
         kind: KubeSchedulerConfiguration
@@ -234,9 +245,15 @@ controlPlane:
                       whenUnsatisfiable: ScheduleAnyway
 
     # Configure etcd
+    # listen-metrics-urls serves /metrics over plain HTTP on 2381 for the
+    # kube-prometheus-stack kube-etcd ServiceMonitor (#1242). The client port
+    # (2379) requires mTLS, so Prometheus cannot scrape it.
+    # Talos only reads etcd args at service start: reboot each node after apply.
     - |-
       cluster:
         etcd:
+          extraArgs:
+            listen-metrics-urls: http://0.0.0.0:2381
           advertisedSubnets:
             - 10.20.0.0/24
 

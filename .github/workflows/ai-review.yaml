@@ -155,55 +155,58 @@ jobs:
       - name: AI PR Review
         id: review
         if: ${{ steps.pr.outputs.draft != 'true' }}
-        uses: misospace/pr-reviewer-action@a962cdfc21c378a3b8cf2d8b194c787408e60e6b # v2.5.0
+        uses: misospace/pr-reviewer-action@3d354d4ccf6ccdeaf1ad7a9547775426f25a0216 # v3.10.0
+        # v3 inputs are kebab-case (docs/v3-migration.md in the action repo).
+        # The last block pins v2 behaviour for defaults that changed in v3.
         with:
-          github_token: ${{ steps.app-token.outputs.token }}
+          github-token: ${{ steps.app-token.outputs.token }}
           repo: ${{ steps.pr.outputs.repo }}
-          pr_number: ${{ steps.pr.outputs.pr_number }}
-          ai_base_url: "https://litellm.${{ secrets.SECRET_DOMAIN }}/v1"
-          ai_api_format: openai
-          ai_model: deepseek-v4-flash
-          ai_api_key: ${{ secrets.PR_REVIEWER_LITELLM_KEY }}
-          ai_max_tokens: "16000"
-          ai_fallback_model: qwen3-plus
-          ai_fallback_api_key: ${{ secrets.PR_REVIEWER_LITELLM_KEY }}
-          on_model_failure: notice
-          tool_mode: native_loop
-          tool_max_requests: "4"
-          tool_max_rounds: "2"
-          tool_loop_wall_clock_sec: "180"
-          tool_request_timeout_sec: "15"
-          tool_max_response_bytes: "12000"
-          tool_planning_timeout_sec: "60"
-          tool_planning_max_context_bytes: "30000"
-          tool_planning_max_tokens: "8000"
-          tool_allowed_gh_api_repos: "${{ steps.pr.outputs.repo }}"
-          tool_enable_for_forks: "false"
-          tool_mcp_servers: "konflate=http://konflate.ai.svc.cluster.local:8080/mcp"
-          standards_file: AGENTS.md
-          system_prompt_file: ${{ steps.prompt.outputs.path }}
-          system_prompt_mode: append
-          evidence_providers_file: .github/konflate-evidence-providers.json
-          publish_review_comment: "true"
-          force_review: ${{ inputs.force_review || 'false' }}
+          pr-number: ${{ steps.pr.outputs.pr_number }}
+          ai-base-url: "https://litellm.${{ secrets.SECRET_DOMAIN }}/v1"
+          ai-api-format: openai
+          ai-model: deepseek-v4-flash
+          ai-api-key: ${{ secrets.PR_REVIEWER_LITELLM_KEY }}
+          ai-max-tokens: "16000"
+          ai-fallback-model: qwen3-plus
+          ai-fallback-api-key: ${{ secrets.PR_REVIEWER_LITELLM_KEY }}
+          on-model-failure: notice
+          tool-mode: native_loop
+          tool-max-requests: "4"
+          tool-max-rounds: "2"
+          tool-loop-wall-clock-sec: "180"
+          tool-request-timeout-sec: "15"
+          tool-max-response-bytes: "12000"
+          # v2 tool_planning_{timeout_sec,max_context_bytes,max_tokens}
+          tool-turn-timeout-sec: "60"
+          tool-corpus-max-bytes: "30000"
+          tool-max-tokens-per-turn: "8000"
+          tool-allowed-gh-api-repos: "${{ steps.pr.outputs.repo }}"
+          tool-enable-for-forks: "false"
+          tool-mcp-servers: "konflate=http://konflate.ai.svc.cluster.local:8080/mcp"
+          standards-file: AGENTS.md
+          system-prompt-file: ${{ steps.prompt.outputs.path }}
+          system-prompt-mode: append
+          evidence-providers-file: .github/konflate-evidence-providers.json
+          force-review: ${{ inputs.force_review || 'false' }}
+          # Keep v2 behaviour: sticky comment, model's own verdict, no inline
+          # comments, no specialist passes, no waiting on CI.
+          publish-mode: comment
+          verdict-policy: model
+          inline-findings: "false"
+          deep-review: "false"
+          ci-status-check: "false"
 
       - name: Surface tool harness evidence trail
         if: ${{ always() && steps.pr.outputs.draft != 'true' }}
         run: |
-          # The action itself only logs an aggregate count of tool calls
-          # ("N tool call(s) executed in M round(s)") — it never prints
-          # individual tool names to stdout/stderr or the step summary
-          # (confirmed by reading pr_reviewer/tool_loop.py and
-          # scripts/sections/review.sh this session). Per-call detail,
-          # including MCP tool names like mcp__konflate__*, only exists in
-          # tool-harness.md (secret-masked via redact.py's mask_secrets())
-          # in the job workspace. Cat the masked file so REVIEW-02's
-          # evidence-pulling proof (a real mcp__konflate__ invocation) is
-          # visible in this run's log, not just summarized as a count.
+          # The action logs only an aggregate count of tool calls. Per-call
+          # detail, including MCP tool names like mcp__konflate__*, is in
+          # the secret-masked tool-harness.md in the job workspace (still
+          # written by v3). Print it so konflate calls show in the run log.
           if [ -f tool-harness.md ]; then
             cat tool-harness.md
           else
-            echo "tool-harness.md not found (tool_mode may be off, or the loop degraded before any call)"
+            echo "tool-harness.md not found (tool-mode may be off, or the loop degraded before any call)"
           fi
           # Show that the standards file and the konflate evidence reached
           # the review corpus.

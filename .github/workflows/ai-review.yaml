@@ -155,7 +155,7 @@ jobs:
       - name: AI PR Review
         id: review
         if: ${{ steps.pr.outputs.draft != 'true' }}
-        uses: misospace/pr-reviewer-action@a962cdfc21c378a3b8cf2d8b194c787408e60e6b # v2.5.0
+        uses: misospace/pr-reviewer-action@0b6f37ba90268c06f7c6d3bb48488080c0a78b4a # v3.11.0
         with:
           github_token: ${{ steps.app-token.outputs.token }}
           repo: ${{ steps.pr.outputs.repo }}

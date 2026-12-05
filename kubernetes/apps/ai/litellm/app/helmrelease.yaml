@@ -37,7 +37,7 @@ spec:
           init-db:
             image:
               repository: ghcr.io/home-operations/postgres-init
-              tag: "17.4"
+              tag: "17.6"
             envFrom: &envFrom
               - secretRef:
                   name: litellm-secret
@@ -46,7 +46,7 @@ spec:
           app:
             image:
               repository: ghcr.io/berriai/litellm
-              tag: v1.86.1
+              tag: 1.112.2
             env:
               TZ: ${TIMEZONE}
             args:

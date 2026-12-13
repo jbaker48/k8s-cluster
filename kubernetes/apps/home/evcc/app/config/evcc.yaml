@@ -16,7 +16,7 @@ site:
 loadpoints:
   - title: Garage # display name for UI
     charger: my_charger # charger
-    vehicle: my_car # default vehicle
+    # no default vehicle: evcc detects which car is plugged in from TeslaMate
     # enable:
       # threshold: 100 #Allow for 100w draw from grid
       # delay: 0s #Home assistant caters for this - Start immediately when triggered
@@ -73,10 +73,22 @@ chargers:
 # name can be freely chosen and is used as reference when assigning vehicles to loadpoints
 # for documentation see https://docs.evcc.io/docs/devices/vehicles
 vehicles:
-  - name: my_car
+  # Model Y RWD standard range (TeslaMate car 1)
+  - name: ruby
     type: template
     template: teslamate
+    title: Ruby
+    id: 1
     capacity: 59.9
+    mode: pv
+
+  # Model Y L (TeslaMate car 34)
+  - name: bluey
+    type: template
+    template: teslamate
+    title: Bluey
+    id: 34
+    capacity: 82
     mode: pv
 
 # enter your real grid tariff and feed-in price

@@ -82,13 +82,14 @@ vehicles:
     capacity: 59.9
     mode: pv
 
-  # Model Y L (TeslaMate car 34)
+  # Model Y L (TeslaMate car 34), NMC, 88.2 kWh gross / 86 kWh usable.
+  # Set Default limit to 80% under More > Vehicles in the evcc UI.
   - name: bluey
     type: template
     template: teslamate
     title: Bluey
     id: 34
-    capacity: 82
+    capacity: 86
     mode: pv
 
 # enter your real grid tariff and feed-in price

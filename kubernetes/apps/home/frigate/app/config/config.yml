@@ -104,6 +104,11 @@ go2rtc:
       - "ffmpeg:playroom_main#audio=aac"
     playroom_substream:
       - rtsp://{FRIGATE_TAPO_USERNAME}:{FRIGATE_RTSP_PASSWORD}@{FRIGATE_PLAYROOM_CAMERA_HOST}:554/stream2
+    side_gate_main:
+      - "rtsp://{FRIGATE_TAPO_USERNAME}:{FRIGATE_RTSP_PASSWORD}@{FRIGATE_SIDE_GATE_CAMERA_HOST}:554/stream1"
+      - "ffmpeg:side_gate_main#audio=aac"
+    side_gate_substream:
+      - rtsp://{FRIGATE_TAPO_USERNAME}:{FRIGATE_RTSP_PASSWORD}@{FRIGATE_SIDE_GATE_CAMERA_HOST}:554/stream2
     # dining_room_main:
     #   - "rtsp://{FRIGATE_TAPO_USERNAME}:{FRIGATE_RTSP_PASSWORD}@{FRIGATE_DINING_ROOM_CAMERA_HOST}:554/stream1"
     #   - "ffmpeg:playroom_main#audio=aac"
@@ -157,6 +162,8 @@ go2rtc:
       - "ffmpeg:max_main"
     playroom:
       - "ffmpeg:playroom_main"
+    side_gate:
+      - "ffmpeg:side_gate_main"
     driveway:
       - "ffmpeg:driveway_main"
     garage:
@@ -246,6 +253,30 @@ cameras:
       width: 640
       height: 360
       fps: 5
+
+  side_gate:
+    ffmpeg:
+      hwaccel_args: preset-intel-qsv-h264
+      output_args:
+        record: preset-record-generic-audio-aac
+      inputs:
+        - path: rtsp://127.0.0.1:8554/side_gate_main
+          input_args: preset-rtsp-restream
+          roles:
+            - record
+        - path: rtsp://127.0.0.1:8554/side_gate_substream
+          input_args: preset-rtsp-restream
+          roles:
+            - detect
+    detect:
+      width: 640
+      height: 360
+      fps: 5
+    objects:
+      track:
+        - person
+        - dog
+        - cat
 
   driveway:
     ffmpeg:

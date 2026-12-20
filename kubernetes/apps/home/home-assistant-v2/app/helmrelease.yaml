@@ -59,7 +59,7 @@ spec:
           app:
             image:
               repository: ghcr.io/home-operations/home-assistant
-              tag: 2026.7.1@sha256:77612bf97ff111c5517f708b7893e6d4400e0104db24cdd69e30105c95b7bfcc
+              tag: 2026.12.3@sha256:33a108a8a7a6a382c4e98afe5bb1a9ddd2d121523594367f4491743d00eab057
             # command:
             #   - python3
             #   - -m

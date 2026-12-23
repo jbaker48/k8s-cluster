@@ -416,6 +416,17 @@
       "description": "Never auto-merge major updates.",
       "matchUpdateTypes": ["major"],
       "automerge": false
+    },
+    {
+      "description": "ARC (actions-runner-controller) charts and runner images need dashboard approval and their own PR. 0.14.2 -> 0.15.1 arrived bundled in a non-major group (#1271), recreated every scale set mid-deploy and left garmin-ci-dind accepting one job per burst; 0.14 <-> 0.15 needs a clean reinstall (actions/actions-runner-controller#4706).",
+      "matchPackageNames": [
+        "/actions-runner-controller-charts\\//",
+        "ghcr.io/actions/actions-runner",
+        "ghcr.io/falcondev-oss/actions-runner"
+      ],
+      "groupName": null,
+      "dependencyDashboardApproval": true,
+      "automerge": false
     }
   ],
   // custom managers

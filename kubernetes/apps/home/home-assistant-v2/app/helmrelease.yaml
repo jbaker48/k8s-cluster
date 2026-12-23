@@ -81,6 +81,12 @@ spec:
                   secretKeyRef:
                     name: home-assistant-v2-secrets
                     key: SECRET_AMBER_API_KEY
+              # Full header value for the EMHASS rest_commands; created in home/emhass
+              SECRET_EMHASS_AUTH_HEADER:
+                valueFrom:
+                  secretKeyRef:
+                    name: emhass-api-token
+                    key: SECRET_EMHASS_AUTH_HEADER
             envFrom:
               - secretRef:
                   name: home-assistant-v2-secrets

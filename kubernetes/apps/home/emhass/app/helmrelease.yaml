@@ -30,6 +30,11 @@ spec:
               tag: v0.20.0
             env:
               TZ: Australia/Sydney
+              EMHASS_API_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    name: emhass-api-token
+                    key: EMHASS_API_TOKEN
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: false

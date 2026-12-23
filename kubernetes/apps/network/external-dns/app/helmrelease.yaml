@@ -28,6 +28,8 @@ spec:
             name: external-dns-secret
             key: api-token
     policy: sync
+    # v0.22 changed the default prefix; the Gateway target annotations use this one
+    annotationPrefix: external-dns.alpha.kubernetes.io/
     domainFilters:
       - ${SECRET_DOMAIN}
     extraArgs:

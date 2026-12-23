@@ -10,8 +10,11 @@ name: "AI Review"
 #
 # Advisory only: this review never merges anything. Merging is done by a
 # human or by Renovate automerge.
+#
+# Uses pull_request because GitHub blocks pull_request_target on public repos by
+# default (#1281). Branches in this repo still get secrets; forks never do.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
   workflow_dispatch:
     inputs:
@@ -40,7 +43,7 @@ concurrency:
 jobs:
   review:
     name: AI PR Review
-    # Fork PRs never get secrets or a review under pull_request_target.
+    # Fork PRs get no secrets, so skip them.
     if: >-
       github.event_name == 'workflow_dispatch' ||
       github.event.pull_request.head.repo.full_name == github.repository
@@ -107,7 +110,7 @@ jobs:
           REPO: ${{ inputs.repo || github.repository }}
 
       # The review guidance, evidence providers and their scripts come from
-      # this checkout, never from the PR head. pull_request_target checks out
+      # this checkout, never from the PR head. pull_request events check out
       # the PR's base. workflow_dispatch checks out the commit the workflow
       # was dispatched from (only maintainers can dispatch), so a guidance
       # change can be tested from its branch before it merges.

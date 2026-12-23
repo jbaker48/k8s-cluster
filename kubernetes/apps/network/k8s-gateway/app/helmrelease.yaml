@@ -18,28 +18,54 @@ spec:
       retries: 3
   values:
     fullnameOverride: k8s-gateway
-    domain: "${SECRET_DOMAIN}"
-    ttl: 1
+    serviceType: LoadBalancer
+    deployment:
+      dnsPolicy: ClusterFirst
+    # Single replica: start the new pod before stopping the old one
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+    readinessProbe:
+      initialDelaySeconds: 10
+      failureThreshold: 5
+    securityContext:
+      runAsUser: 1000
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        cpu: null
+        memory: 128Mi
     service:
-      type: LoadBalancer
-      port: 53
       annotations:
         lbipam.cilium.io/ips: ${SVC_K8S_GATEWAY_ADDR}
       externalTrafficPolicy: Cluster
-    watchedResources: ["Ingress", "HTTPRoute"]
-    extraZonePlugins:
-      - name: log
-      - name: errors
-      - name: health
-        parameters: 0.0.0.0:8080
-        configBlock: |-
-          lameduck 5s
-      - name: ready
-        parameters: 0.0.0.0:8181
-      - name: prometheus
-        parameters: 0.0.0.0:9153
-      - name: forward
-        parameters: . /etc/resolv.conf
-      - name: loop
-      - name: reload
-      - name: loadbalance
+    servers:
+      - zones:
+          - zone: .
+            use_tcp: true
+        port: 1053
+        servicePort: 53
+        plugins:
+          - name: k8s_gateway
+            parameters: "${SECRET_DOMAIN}"
+            configBlock: |-
+              apex k8s-gateway.network
+              ttl 1
+              resources Ingress HTTPRoute
+          - name: log
+          - name: errors
+          - name: health
+            parameters: 0.0.0.0:8080
+            configBlock: |-
+              lameduck 5s
+          - name: ready
+            parameters: 0.0.0.0:8181
+          - name: prometheus
+            parameters: 0.0.0.0:9153
+          - name: forward
+            parameters: . /etc/resolv.conf
+          - name: loop
+          - name: reload
+          - name: loadbalance

@@ -202,9 +202,11 @@ spec:
     # 2026-11-23 (garmin-ai-coach #707): Cilium's `*` does not cross a dot, so `*.amplifyapp.com`
     # never matched the two-label branch host and build-web's /chat check timed out on connect.
     # Pinned to the dev branch host of the dev Amplify app (/platform/dev/hosting/default-domain).
+    # 2026-12-22: deploy-test's deploy-web runs the same /chat check against the test branch host.
     - toFQDNs:
         - matchName: "amplify.us-west-2.amazonaws.com"
         - matchName: "dev.d288djta82bt41.amplifyapp.com"
+        - matchName: "test.d1pyubwxr08set.amplifyapp.com"
         - matchName: "prod-us-east-1-starport-layer-bucket.s3.us-east-1.amazonaws.com"
       toPorts:
         - ports:

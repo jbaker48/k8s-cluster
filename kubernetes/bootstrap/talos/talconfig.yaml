@@ -75,15 +75,19 @@ nodes:
             addresses:
               - 192.168.10.12/32
 
+  # Dell OptiPlex 7090 (Rocket Lake, 48 GB), replaced the i5-8259U NUC in Dec 2026.
+  # System disk is the Patriot P320 NVMe; the SK hynix BC711 NVMe (factory Windows
+  # disk) and the MX500 (Miroir pool) must never be selected as the install disk.
   - hostname: "talos03"
     ipAddress: "10.20.0.16"
     installDiskSelector:
-      model: "Patriot M.2 P320 512GB"
+      serial: "P320PDCB260824003558"
     # talosImageURL: factory.talos.dev/installer/176603246fc5e700eec6b7044a57dd2bd0521b1d8da6e335c5c24bd66dafba4b
     controlPlane: true
     networkInterfaces:
+      # Onboard Intel I219-LM (enp0s31f6)
       - deviceSelector:
-          hardwareAddr: "c8:a3:62:b7:72:cb"
+          hardwareAddr: "c0:25:a5:be:22:e3"
         dhcp: false
         addresses:
           - "10.20.0.16/24"

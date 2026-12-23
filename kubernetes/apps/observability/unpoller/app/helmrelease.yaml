@@ -27,11 +27,11 @@ spec:
           app:
             image:
               repository: ghcr.io/unpoller/unpoller
-              tag: v2.21.0@sha256:a08b532be181256318211b6170691e316d29ac04575bc54d59620189953f03aa
+              tag: v5.12.0@sha256:ff716175e63256e8af7782919e6f7ca0dbf2872080f91825c09149ec12e5bce2
             env:
               TZ: Australia/Sydney
               UP_UNIFI_DEFAULT_ROLE: unifi-poller
-              UP_UNIFI_DEFAULT_URL: https://unifi.networking:8443
+              UP_UNIFI_DEFAULT_URL: https://unifi.network.svc.cluster.local:8443
               UP_PROMETHEUS_HTTP_LISTEN: 0.0.0.0:80
               UP_INFLUXDB_DISABLE: true
             envFrom:

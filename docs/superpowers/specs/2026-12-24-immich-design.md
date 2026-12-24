@@ -1,6 +1,6 @@
 # Immich for photos and automatic phone backup
 
-Date: 2026-12-24 · Status: draft, awaiting approval
+Date: 2026-12-24 · Status: approved 2026-12-24
 
 ## Intent
 

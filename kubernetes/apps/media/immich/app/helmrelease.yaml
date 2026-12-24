@@ -103,6 +103,9 @@ spec:
               tag: v4.0.1@sha256:0d8d2f2fcb6da353f4b1ed033300f96748b4a22153bea0d7c47f95053637ccc5
             env:
               TZ: ${TIMEZONE}
+              # Models are dropped after this many idle seconds, even mid-download. The
+              # 300s default is shorter than a first download, which breaks the load.
+              MACHINE_LEARNING_MODEL_TTL: "1800"
             probes:
               liveness: &mlProbe
                 enabled: true
@@ -186,8 +189,7 @@ spec:
             app:
               - path: /cache
       model-cache:
-        type: emptyDir
-        sizeLimit: 10Gi
+        existingClaim: immich-model-cache
         advancedMounts:
           machine-learning:
             app:

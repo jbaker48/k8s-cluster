@@ -5,10 +5,10 @@ kind: Kustomization
 resources:
   - ./namespace.yaml
   - ./notifications.yaml
+  - ./alloy/ks.yaml
   - ./blackbox-exporter/ks.yaml
   - ./grafana/ks.yaml
   - ./kube-prometheus-stack/ks.yaml
   - ./loki/ks.yaml
-  - ./promtail/ks.yaml
   - ./speedtest-exporter/ks.yaml
   - ./unpoller/ks.yaml

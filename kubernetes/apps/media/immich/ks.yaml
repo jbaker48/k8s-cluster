@@ -28,4 +28,4 @@ spec:
       namespace: media
   interval: 30m
   retryInterval: 1m
-  timeout: 10m
+  timeout: 20m

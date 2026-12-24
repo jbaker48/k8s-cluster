@@ -10,6 +10,9 @@ spec:
     kind: OCIRepository
     name: immich
   interval: 1h
+  # Migrations run at startup, and Immich cannot be downgraded afterwards. The 5m
+  # default could roll back mid-migration. Fix failed upgrades forward.
+  timeout: 15m
   install:
     remediation:
       retries: 3

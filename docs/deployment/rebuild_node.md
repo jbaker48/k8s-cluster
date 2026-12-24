@@ -65,8 +65,9 @@ problems are config drift, not a broken node.
 
 ## What you lose when a node is wiped
 
-Ceph (`ceph-block`, `ceph-filesystem`) is replicated across nodes and survives
-losing one node. **`openebs-hostpath` is node-local and does not.** Its data
+`miroir-replicated` volumes have a second replica and survive losing one node.
+`miroir-local` volumes have one replica, so they are lost if it was on the wiped
+pool disk. **`openebs-hostpath` is node-local and is always lost.** Its data
 lives under `/var/mnt/extra/openebs/local/` on that node's `EPHEMERAL`
 partition, and a wipe destroys it permanently.
 
@@ -260,17 +261,16 @@ is stuck, unlock the restic repo:
 task volsync:unlock
 ```
 
-### Ceph
+### Miroir
 
-Ceph rebalances on its own once the node returns. Confirm it recovers:
+Replicas resync on their own once the node returns. Confirm they recover:
 
 ```bash
-task rook:status
-task rook:health
+kubectl get miroirnodes
+kubectl get miroirvolumes
 ```
 
-Expect `HEALTH_OK` with all OSDs `up`/`in` and PGs `active+clean`. Rebalancing
-after a node returns can take 10–15 minutes.
+Expect every volume to be `Ready` with all its replicas, such as `2/2`.
 
 ---
 
@@ -285,7 +285,7 @@ kubectl get nodes -o custom-columns='NODE:.metadata.name,TAINTS:.spec.taints'
 talosctl -n 10.20.0.14 etcd members
 
 # Storage healthy
-task rook:status
+kubectl get miroirnodes,miroirvolumes
 
 # Database healthy, one instance per node
 kubectl get cluster -n database postgres17

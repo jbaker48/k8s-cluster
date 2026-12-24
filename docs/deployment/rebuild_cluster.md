@@ -123,7 +123,7 @@ task talos:reset -- --force
 
 ### Storage (Miroir)
 
-Storage is now Miroir (Rook-Ceph has been removed). For a rebuild, follow
+Storage is now Miroir (it replaced Rook-Ceph in November 2026). For a rebuild, follow
 Task 9 of `docs/superpowers/plans/2026-11-28-ceph-to-miroir-rebuild.md`:
 wipe the data disks with `talosctl wipe disk` before Miroir starts. For a
 volume reported as outdated, see `docs/runbooks/miroir-volume-outdated.md`.
@@ -171,7 +171,7 @@ task bootstrap:apps
 
 **What happens:**
 1. Waits for nodes to reach `Ready=False` state
-2. **Creates privileged namespaces** (rook-ceph, observability, network, etc.)
+2. **Creates privileged namespaces** (miroir-system, observability, network, etc.)
 3. Deploys Helmfile releases in order:
    - `prometheus-operator-crds` (observability)
    - `cilium` (kube-system) - CNI
@@ -235,29 +235,28 @@ kubectl -n external-secrets get pods
 flux get kustomization openebs -n flux-system
 kubectl -n openebs-system get pods
 
-# Rook-Ceph Operator
-flux get kustomization rook-ceph -n flux-system
-kubectl -n rook-ceph get pods -l app=rook-ceph-operator
+# Miroir
+flux get kustomization miroir -n flux-system
+kubectl -n miroir-system get pods
 ```
 
 ### 2. Check Storage (10-20 minutes)
 
-Rook-Ceph cluster initialization takes time. Monitor progress:
-
 ```bash
-# Watch Ceph cluster status
-flux get kustomization rook-ceph-cluster -n flux-system
+# Storage pools and classes are configured
+flux get kustomization miroir-config -n flux-system
 
-# Once toolbox is running, check Ceph health
-task rook:status
+# Every node should list its pool, and every volume should be Ready
+kubectl get miroirnodes
+kubectl get miroirvolumes
 
 # Verify storage classes exist
 kubectl get storageclasses
 ```
 
 **Expected storage classes:**
-- `ceph-block` - Block storage (RBD)
-- `ceph-filesystem` - Shared filesystem (CephFS)
+- `miroir-replicated` (default) - Two replicas on different nodes
+- `miroir-local` - One replica
 - `openebs-hostpath` - Local node storage
 
 ### 3. Check Networking
@@ -347,34 +346,25 @@ kubectl get externalsecrets -A
 kubectl -n external-secrets logs -l app.kubernetes.io/name=external-secrets
 ```
 
-### Rook-Ceph Cluster Not Healthy
+### Miroir Volumes Not Healthy
 
-**Symptom:** Ceph shows HEALTH_WARN or HEALTH_ERR
+**Symptom:** A volume is not `Ready`, or shows fewer replicas than expected
 
 ```bash
-# Detailed health
-task rook:health
-
-# OSD status
-task rook:osd-status
-
-# Check operator logs
-kubectl -n rook-ceph logs -l app=rook-ceph-operator --tail=100
+kubectl get miroirnodes
+kubectl get miroirvolumes
+kubectl describe miroirvolume <name>
+kubectl -n miroir-system get pods
 ```
 
-**Common issues:**
-- OSDs not starting: Check disk availability and previous Ceph data
-- MONs not forming quorum: Check network connectivity between nodes
-- PGs not clean: Wait for cluster to stabilize (can take 10-15 minutes)
+For a volume reported as outdated, see
+[miroir-volume-outdated.md](../runbooks/miroir-volume-outdated.md).
 
 ### Stuck Resources with Finalizers
 
 If resources won't delete during teardown:
 
 ```bash
-# Rook-Ceph resources
-task rook:remove-finalizers
-
 # Generic resource (replace with actual resource)
 kubectl patch <resource> <name> -n <namespace> -p '{"metadata":{"finalizers":[]}}' --type=merge
 ```
@@ -431,7 +421,7 @@ Phase 1: task bootstrap:talos
 Phase 2: task bootstrap:apps
 ├── Wait for nodes (Ready=False)
 ├── Create privileged namespaces ← CRITICAL
-│   ├── rook-ceph (privileged)
+│   ├── miroir-system (privileged)
 │   ├── observability (privileged)
 │   ├── network (privileged)
 │   ├── openebs-system (privileged)
@@ -459,24 +449,20 @@ Phase 3: task bootstrap:flux
 ### Flux Infrastructure Dependencies
 
 ```
-external-secrets (wait: true)
-    └── external-secrets-stores
-            │
-            ├── openebs (wait: true)
-            │
-            ├── rook-ceph (wait: true)
-            │       └── rook-ceph-cluster (wait: true)
-            │               │
-            │               ├── snapshot-controller (wait: true)
-            │               │       └── volsync
-            │               │
-            │               └── [Apps using ceph-block storage]
-            │
-            ├── cert-manager
-            │       └── cert-manager-issuers
-            │               └── ingress-nginx-*
-            │
-            └── [Most applications]
+external-secrets
+    └── external-secrets-stores ── [Most applications]
+
+snapshot-controller
+    ├── volsync ── [Apps with VolSync backups]
+    └── miroir-config (also needs miroir) ── [Apps using Miroir storage]
+
+openebs
+    └── cloudnative-pg-cluster (also needs cloudnative-pg)
+
+cert-manager
+    └── cert-manager-issuers
+            └── certificates-import
+                    └── envoy-gateway
 ```
 
 ### Privileged Namespaces
@@ -485,7 +471,7 @@ These namespaces require `pod-security.kubernetes.io/enforce: privileged`:
 
 | Namespace | Reason |
 |-----------|--------|
-| `rook-ceph` | Storage cluster needs kernel access |
+| `miroir-system` | Storage needs kernel and disk access |
 | `observability` | Prometheus node exporters need host access |
 | `network` | Cilium CNI needs eBPF/network access |
 | `openebs-system` | Storage operator needs host path access |
@@ -515,7 +501,7 @@ kubectl get pods -A | grep -v Running
 task reconcile
 
 # Storage status
-task rook:status
+kubectl get miroirnodes,miroirvolumes
 
 # Unlock stuck VolSync repos
 task volsync:unlock
@@ -532,8 +518,8 @@ one node is not a scaled-down cluster rebuild — it has its own constraints:
 
 - All three nodes are etcd members, so a second node must never be wiped while
   one is down, or the API becomes read-only and the node cannot rejoin.
-- `openebs-hostpath` data is node-local and is destroyed by a wipe. Ceph is
-  replicated and survives.
+- `openebs-hostpath` data is node-local and is destroyed by a wipe. `miroir-local`
+  volumes with their only replica there are lost too; `miroir-replicated` survives.
 - A rebuilt node needs its CloudNativePG instance replaced by hand before the
   database will recover.
 
@@ -546,12 +532,12 @@ one node is not a scaled-down cluster rebuild — it has its own constraints:
 2. Follow full [Bootstrap Sequence](#bootstrap-sequence)
 3. Restore data from off-cluster backups (VolSync restic repos)
 
-### Scenario: Ceph Data Loss
+### Scenario: Miroir Pool Disk Loss
 
-If Ceph OSDs are lost but nodes are healthy:
+`miroir-replicated` volumes keep running from their other replica. Volumes on
+`miroir-local` whose only replica was on that disk are lost.
 
-1. Delete the CephCluster: `kubectl delete cephcluster -n rook-ceph rook-ceph`
-2. Remove finalizers if stuck: `task rook:remove-finalizers`
-3. Wipe OSD disks on each node
-4. Force Flux to recreate: `flux reconcile kustomization rook-ceph-cluster -n flux-system --force`
-5. Restore application data from VolSync backups
+1. Replace the disk and update that node in
+   `kubernetes/apps/miroir-system/miroir/config/miroirnode.yaml`
+2. Watch the replicas resync: `kubectl get miroirvolumes`
+3. If both replicas of a volume are lost, restore the app from its VolSync backup

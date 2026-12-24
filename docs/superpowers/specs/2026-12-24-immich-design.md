@@ -60,7 +60,8 @@ Everything below is the author's call unless marked as decided by the owner.
 |---|---|---|---|
 | Phone uploads, encoded video, database dumps | `/data` | NAS `/volume1/Media/Immich` | No, see Risks |
 | Thumbnails | `/data/thumbs` | 100Gi `miroir-replicated`, expandable | No, can be regenerated |
-| Server cache and ML models | `/cache` | Node-local, one volume per container | No, re-downloaded |
+| Server cache | `/cache` | Node-local | No, rebuilt |
+| ML models | `/cache` | Miroir replicated volume, 10Gi | No, re-downloaded |
 | Existing photos | `/mnt/photos` | NAS `/volume1/Media/Photos`, **read-only** | Unchanged |
 
 The existing photos are an external library with a nightly scan, because file watching does not work over NFS. Exclude `**/\@eaDir/**` (Synology thumbnails).

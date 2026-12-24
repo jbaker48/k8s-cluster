@@ -10,3 +10,15 @@ spec:
     requests:
       storage: 100Gi
   storageClassName: miroir-replicated
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: immich-model-cache
+  namespace: media
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 10Gi
+  storageClassName: miroir-replicated

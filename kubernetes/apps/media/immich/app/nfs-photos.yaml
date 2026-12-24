@@ -1,0 +1,32 @@
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: media-nfs-immich-photos
+spec:
+  storageClassName: media-nfs-immich-photos
+  capacity:
+    storage: 1Mi
+  accessModes:
+    - ReadOnlyMany
+  persistentVolumeReclaimPolicy: Retain
+  nfs:
+    server: 10.20.0.3
+    path: /volume1/Media/Photos
+  mountOptions:
+    - nfsvers=4.1
+    - hard
+    - ro
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: media-nfs-immich-photos
+  namespace: media
+spec:
+  accessModes:
+    - ReadOnlyMany
+  storageClassName: media-nfs-immich-photos
+  resources:
+    requests:
+      storage: 1Mi

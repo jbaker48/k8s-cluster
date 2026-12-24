@@ -1,0 +1,31 @@
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: media-nfs-immich
+spec:
+  storageClassName: media-nfs-immich
+  capacity:
+    storage: 1Mi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  nfs:
+    server: 10.20.0.3
+    path: /volume1/Media/Immich
+  mountOptions:
+    - nfsvers=4.1
+    - hard
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: media-nfs-immich
+  namespace: media
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: media-nfs-immich
+  resources:
+    requests:
+      storage: 1Mi

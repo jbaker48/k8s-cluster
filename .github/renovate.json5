@@ -216,6 +216,8 @@
         "!/cloudnative-pg/",
         "!/cnpg/",
         "!/postgres/",
+        "!/vectorchord/",
+        "!/immich/",
         "!/dragonfly/",
         "!/redis/",
         "!/influxdb/",

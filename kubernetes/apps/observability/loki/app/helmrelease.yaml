@@ -1,19 +1,14 @@
 ---
-# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrelease-helm-v2.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: loki
 spec:
-  interval: 30m
-  chart:
-    spec:
-      chart: loki
-      version: 6.55.0
-      sourceRef:
-        kind: HelmRepository
-        name: grafana
-        namespace: flux-system
+  chartRef:
+    kind: OCIRepository
+    name: loki
+  interval: 1h
   install:
     crds: Skip
     remediation:
@@ -25,7 +20,7 @@ spec:
       strategy: rollback
       retries: 3
   values:
-    deploymentMode: SingleBinary
+    deploymentMode: Monolithic
     loki:
       auth_enabled: false
       analytics:
@@ -53,6 +48,10 @@ spec:
               period: 24h
       limits_config:
         retention_period: 14d
+    memberlist:
+      service:
+        # Loki exits if it can't join its own memberlist, so resolve it before Ready.
+        publishNotReadyAddresses: true
     singleBinary:
       replicas: 1
       persistence:
@@ -77,6 +76,7 @@ spec:
       enabled: false
     sidecar:
       image:
-        repository: ghcr.io/kiwigrid/k8s-sidecar
+        registry: ghcr.io
+        repository: kiwigrid/k8s-sidecar
       rules:
         searchNamespace: ALL

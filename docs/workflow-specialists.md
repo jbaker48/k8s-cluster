@@ -6,10 +6,10 @@ All workers stay in the named worktree and scope, report changed files, commands
 
 | Label | Scope | Required validation | Risk |
 |---|---|---|---|
-| `agent:flux-apps` | `kubernetes/apps/**` (not rook-ceph, cilium) | `kustomize build` on the app and namespace dir; `task validate:consistency`; schema headers; `ks.yaml` required properties | ordinary |
+| `agent:flux-apps` | `kubernetes/apps/**` (not miroir-system, cilium) | `kustomize build` on the app and namespace dir; `task validate:consistency`; schema headers; `ks.yaml` required properties | ordinary |
 | `agent:talos` | `kubernetes/bootstrap/talos/**` | `task talos:generate-config` render only; `task validate:all` | **high** |
 | `agent:network` | Cilium, envoy-gateway, NetworkPolicy, external-dns, cloudflared | kustomize build; policy diff reviewed for blast radius | cilium **high**, rest ordinary |
-| `agent:storage` | rook-ceph, openebs, volsync | kustomize build; PVC/Kustomization/HelmRelease/ReplicationSource names match | rook-ceph **high** |
+| `agent:storage` | miroir, openebs, volsync | kustomize build; PVC/Kustomization/HelmRelease/ReplicationSource names match | miroir **high** |
 | `agent:flux-core` | `kubernetes/flux/**`, `components/`, `templates/`, `bootstrap/helmfile.yaml` | `task validate:all`; `flux build ks` where possible | **high** |
 | `agent:secrets` | `*.sops.yaml`, ExternalSecrets | edit only via `sops`; never print plaintext; ExternalSecret keys exist in Doppler | **high** for sops |
 | `agent:ci-platform` | `.github/**`, `scripts/`, `.taskfiles/`, docs | actionlint; shellcheck; `task validate:yaml`; never widen permissions or loosen exclusion/health gates | safeguard edits **high** |

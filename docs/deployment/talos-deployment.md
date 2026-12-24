@@ -66,7 +66,7 @@ task bootstrap:flux
 
 ### Bootstrap Applications
 - `kubernetes/bootstrap/helmfile.yaml` - Essential cluster components
-- Includes: Cilium CNI, Rook Ceph CSI, cert-manager, etc.
+- Includes: Prometheus Operator CRDs, Cilium, CoreDNS, Spegel and Flux
 
 ### Flux Configuration
 - `kubernetes/flux/config/` - Flux system configuration

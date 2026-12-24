@@ -66,8 +66,6 @@ The cluster includes organized applications by namespace:
 - **Media** - Plex, Jellyfin, *arr stack
 - **Network** - Ingress, DNS, VPN
 - **Observability** - Monitoring and logging
-- **Security** - Authentication and security tools
-- **Self-hosted** - Personal productivity apps
 - **Storage** - Miroir, OpenEBS
 - **Tools** - Development and admin utilities
 

@@ -48,20 +48,10 @@ spec:
       spec:
         serviceAccountName: garmin-ci-dind
         automountServiceAccountToken: false
-        # talos02's NVMe system disk (etcd + kubelet ephemeral storage) hits
-        # 200-1000ms write latency under CI build writes while talos01/03 stay
-        # under 15ms (#1208). SMART shows 100% endurance used, so keep runners
-        # off talos02 entirely until the drive is replaced.
         affinity:
           nodeAffinity:
-            requiredDuringSchedulingIgnoredDuringExecution:
-              nodeSelectorTerms:
-                - matchExpressions:
-                    - key: kubernetes.io/hostname
-                      operator: NotIn
-                      values: ["talos02"]
-            # talos01 has 16 cores and the most memory (48 GB) while talos03
-            # (8 cores) was thermal throttling at 100°C under CI, so prefer talos01.
+            # talos01 has the most cores (16) and the most free CPU and memory,
+            # so prefer it.
             preferredDuringSchedulingIgnoredDuringExecution:
               - weight: 100
                 preference:

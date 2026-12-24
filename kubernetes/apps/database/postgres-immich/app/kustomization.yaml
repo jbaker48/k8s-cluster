@@ -1,0 +1,13 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: database
+resources:
+  - ./cluster.yaml
+  - ./externalsecret.yaml
+  - ./scheduledbackup.yaml
+labels:
+  - pairs:
+      app.kubernetes.io/name: postgres-immich
+      app.kubernetes.io/instance: postgres-immich

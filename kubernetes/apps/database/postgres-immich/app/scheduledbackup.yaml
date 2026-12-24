@@ -1,0 +1,14 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/postgresql.cnpg.io/scheduledbackup_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: postgres-immich
+  namespace: database
+spec:
+  # Six fields, seconds first: daily at 01:30.
+  schedule: "0 30 1 * * *"
+  immediate: true
+  backupOwnerReference: self
+  cluster:
+    name: postgres-immich

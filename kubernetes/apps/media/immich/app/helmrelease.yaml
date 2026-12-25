@@ -69,6 +69,15 @@ spec:
               # Dragonfly runs in emulated cluster mode, which only has index 0.
               REDIS_DBINDEX: "0"
               IMMICH_TRUSTED_PROXIES: 10.69.0.0/16
+              # Pocket ID login. Settings made here are locked in the admin UI.
+              # The client secret comes from immich-secret.
+              IMMICH_CONFIG_OAUTH_ENABLED: "true"
+              IMMICH_CONFIG_OAUTH_ISSUER_URL: "https://id.${SECRET_DOMAIN}"
+              IMMICH_CONFIG_OAUTH_CLIENT_ID: immich
+              IMMICH_CONFIG_OAUTH_BUTTON_TEXT: Login with Pocket ID
+              # Only existing accounts can sign in, matched by email, so a
+              # mismatch cannot create a second empty library.
+              IMMICH_CONFIG_OAUTH_AUTO_REGISTER: "false"
             envFrom:
               - secretRef:
                   name: immich-secret

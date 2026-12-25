@@ -1,0 +1,214 @@
+---
+storage:
+  type: sqlite
+  path: /data/gatus.db
+metrics: true
+ui:
+  title: Status
+  header: Status
+
+# every endpoint hides its URL so the page shows names only
+x-defaults: &defaults
+  interval: 1m
+  ui:
+    hide-url: true
+    hide-hostname: true
+
+endpoints:
+  - <<: *defaults
+    name: cloudflare
+    group: network
+    url: icmp://1.1.1.1
+    conditions:
+      - "[CONNECTED] == true"
+  - <<: *defaults
+    name: google
+    group: network
+    url: icmp://8.8.8.8
+    conditions:
+      - "[CONNECTED] == true"
+  - <<: *defaults
+    name: router
+    group: network
+    url: icmp://10.20.0.1
+    conditions:
+      - "[CONNECTED] == true"
+  - <<: *defaults
+    name: switch
+    group: network
+    url: icmp://10.20.0.2
+    conditions:
+      - "[CONNECTED] == true"
+  - <<: *defaults
+    name: nas
+    group: network
+    url: icmp://10.20.0.3
+    conditions:
+      - "[CONNECTED] == true"
+  - <<: *defaults
+    name: internal-gateway
+    group: network
+    url: https://grafana.${SECRET_DOMAIN}/api/health
+    client:
+      dns-resolver: udp://${SVC_K8S_GATEWAY_ADDR}:53
+    conditions:
+      - "[STATUS] == 200"
+      - "[CERTIFICATE_EXPIRATION] > 240h"
+  - <<: *defaults
+    name: home-assistant
+    group: home
+    url: http://home-assistant-v2.home.svc.cluster.local:8123/
+    conditions:
+      - "[STATUS] == 200"
+  - <<: *defaults
+    name: frigate
+    group: home
+    url: http://frigate.home.svc.cluster.local:5000/api/version
+    conditions:
+      - "[STATUS] == 200"
+  - <<: *defaults
+    name: zigbee2mqtt
+    group: home
+    url: http://zigbee2mqtt.home.svc.cluster.local:8080/
+    conditions:
+      - "[STATUS] == 200"
+  - <<: *defaults
+    name: evcc
+    group: home
+    url: http://evcc.home.svc.cluster.local:7070/
+    conditions:
+      - "[STATUS] == 200"
+  - <<: *defaults
+    name: teslamate
+    group: home
+    url: http://teslamate.home.svc.cluster.local:4000/
+    conditions:
+      - "[STATUS] == 200"
+  - <<: *defaults
+    name: emhass
+    group: home
+    url: http://emhass.home.svc.cluster.local:5000/
+    conditions:
+      - "[STATUS] == 401"
+  - <<: *defaults
+    name: mosquitto
+    group: home
+    url: tcp://mosquitto.home.svc.cluster.local:1883
+    conditions:
+      - "[CONNECTED] == true"
+  - <<: *defaults
+    name: plex
+    group: media
+    url: http://plex.media.svc.cluster.local:32400/identity
+    conditions:
+      - "[STATUS] == 200"
+  - <<: *defaults
+    name: immich
+    group: media
+    url: http://immich-server.media.svc.cluster.local:2283/api/server/ping
+    conditions:
+      - "[STATUS] == 200"
+  - <<: *defaults
+    name: photoprism
+    group: media
+    url: http://photoprism.media.svc.cluster.local:2342/api/v1/status
+    conditions:
+      - "[STATUS] == 200"
+  - <<: *defaults
+    name: sonarr
+    group: media
+    url: http://sonarr.media.svc.cluster.local:80/ping
+    conditions:
+      - "[STATUS] == 200"
+  - <<: *defaults
+    name: radarr
+    group: media
+    url: http://radarr.media.svc.cluster.local:80/ping
+    conditions:
+      - "[STATUS] == 200"
+  - <<: *defaults
+    name: lidarr
+    group: media
+    url: http://lidarr.media.svc.cluster.local:80/ping
+    conditions:
+      - "[STATUS] == 200"
+  - <<: *defaults
+    name: prowlarr
+    group: media
+    url: http://prowlarr.media.svc.cluster.local:80/ping
+    conditions:
+      - "[STATUS] == 200"
+  - <<: *defaults
+    name: bazarr
+    group: media
+    url: http://bazarr.media.svc.cluster.local:8080/
+    conditions:
+      - "[STATUS] == 200"
+  - <<: *defaults
+    name: grafana
+    group: platform
+    url: http://grafana.observability.svc.cluster.local:80/api/health
+    conditions:
+      - "[STATUS] == 200"
+  - <<: *defaults
+    name: prometheus
+    group: platform
+    url: http://kube-prometheus-stack-prometheus.observability.svc.cluster.local:9090/-/healthy
+    conditions:
+      - "[STATUS] == 200"
+  - <<: *defaults
+    name: alertmanager
+    group: platform
+    url: http://kube-prometheus-stack-alertmanager.observability.svc.cluster.local:9093/-/healthy
+    conditions:
+      - "[STATUS] == 200"
+  - <<: *defaults
+    name: loki
+    group: platform
+    url: http://loki.observability.svc.cluster.local:3100/ready
+    conditions:
+      - "[STATUS] == 200"
+  - <<: *defaults
+    name: litellm
+    group: platform
+    url: http://litellm.ai.svc.cluster.local:4000/health/liveliness
+    conditions:
+      - "[STATUS] == 200"
+  - <<: *defaults
+    name: konflate
+    group: platform
+    url: http://konflate.ai.svc.cluster.local:8080/
+    conditions:
+      - "[STATUS] == 200"
+  - <<: *defaults
+    name: hubble
+    group: platform
+    url: http://hubble-ui.kube-system.svc.cluster.local:80/
+    conditions:
+      - "[STATUS] == 200"
+  - <<: *defaults
+    name: unifi
+    group: platform
+    url: https://unifi.network.svc.cluster.local:8443/status
+    client:
+      insecure: true
+    conditions:
+      - "[STATUS] == 200"
+  - <<: *defaults
+    name: postgres
+    group: database
+    url: tcp://postgres17-rw.database.svc.cluster.local:5432
+    conditions:
+      - "[CONNECTED] == true"
+  - <<: *defaults
+    name: postgres-immich
+    group: database
+    url: tcp://postgres-immich-rw.database.svc.cluster.local:5432
+    conditions:
+      - "[CONNECTED] == true"
+  - <<: *defaults
+    name: dragonfly
+    group: database
+    url: tcp://dragonfly.database.svc.cluster.local:6379
+    conditions:
+      - "[CONNECTED] == true"

@@ -1,0 +1,52 @@
+# Runbook: Pocket ID
+
+Pocket ID is the single sign-on provider. It runs in the `security` namespace at
+`https://id.<domain>`, on the internal gateway only. Users, groups and passkeys live in SQLite
+files on the `pocket-id` PVC, which VolSync backs up every hour.
+
+## First-time setup
+
+1. Open `https://id.<domain>/setup`. The page works only until the first account exists.
+2. Enter a username, email address and name, then sign up.
+3. Choose **Add Passkey**. Then add a second passkey under **My Account**.
+4. In the admin pages, create the user groups `admins` and `users`, and add your account to
+   `admins`.
+
+The `admins` group is what apps check. It does not make someone a Pocket ID administrator;
+that is a separate setting on the user. The `/setup` account is already an administrator.
+
+## Create a user
+
+Each person needs a username, an email address, a group and two passkeys. Where an app keeps
+its own local accounts (DSM), use the same username there.
+
+1. In **Administration → Users**, add the user with a username and email address.
+2. Add the user to `admins` or `users`.
+3. Open the user's **⋯** menu, choose **Login Code**, pick a short lifetime and send the code
+   or link to that person only. Anyone who has it can sign in as them.
+4. They sign in with it, choose **Add Passkey**, then add a second passkey under
+   **My Account** (another device, password manager or hardware key).
+
+## Recovery: no working passkey
+
+An administrator who can still sign in can issue a **Login Code** as above. If nobody can, run:
+
+```bash
+kubectl -n security exec deploy/pocket-id -- /app/pocket-id one-time-access-token <username>
+```
+
+The command prints a link that signs that user in once within one hour. It accepts a username
+or an email address. Open the link, then add a new passkey and remove the lost one.
+
+The image has no shell, so run the binary directly as above.
+
+## Backup and restore
+
+The backup is only usable together with `POCKET_ID_ENCRYPTION_KEY` (Doppler project
+`k3s-cluster`, config `prd`). Pocket ID encrypts its token signing keys with it. Keep a copy
+of the key outside the cluster, and do not change it in Doppler: a changed key stops
+Pocket ID from reading the existing database.
+
+- Snapshot now: `task volsync:snapshot NS=security APP=pocket-id`
+- Restore, which overwrites the current data:
+  `task volsync:restore NS=security APP=pocket-id PREVIOUS=<n>`

@@ -6,14 +6,17 @@ files on the `pocket-id` PVC, which VolSync backs up every hour.
 
 ## First-time setup
 
-1. Open `https://id.<domain>/setup`. The page works only until the first account exists.
+1. Open `https://id.<domain>/signup/setup`. The page works only until the first account exists.
+   (`/setup` is a different address and only takes you to the login page.)
 2. Enter a username, email address and name, then sign up.
-3. Choose **Add Passkey**. Then add a second passkey under **My Account**.
+3. Choose **Add Passkey**. Then add a second passkey under **My Account**. An administrator has
+   10 minutes after signing up to add a passkey without confirming an existing one. If that passes
+   before the first passkey is added, use the recovery command below.
 4. In the admin pages, create the user groups `admins` and `users`, and add your account to
    `admins`.
 
 The `admins` group is what apps check. It does not make someone a Pocket ID administrator;
-that is a separate setting on the user. The `/setup` account is already an administrator.
+that is a separate setting on the user. The account created at `/signup/setup` is already an administrator.
 
 ## Create a user
 
@@ -37,6 +40,10 @@ kubectl -n security exec deploy/pocket-id -- /app/pocket-id one-time-access-toke
 
 The command prints a link that signs that user in once within one hour. It accepts a username
 or an email address. Open the link, then add a new passkey and remove the lost one.
+
+After a sign-in with a login code (from this command or from another administrator), an
+administrator has 10 minutes to add a passkey without confirming an existing one. If the time
+runs out, run the command again and use the new link.
 
 The image has no shell, so run the binary directly as above.
 

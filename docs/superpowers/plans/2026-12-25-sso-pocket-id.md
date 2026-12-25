@@ -4,9 +4,9 @@
 
 **Goal:** Passkey single sign-on through Pocket ID for Grafana, the DSM web login and Prowlarr.
 
-**Architecture:** Pocket ID runs in the existing `security` namespace with SQLite on a VolSync-backed PVC, on the internal gateway only. Grafana and DSM use their own OIDC clients. Prowlarr is gated by an Envoy Gateway `SecurityPolicy`.
+**Architecture:** Pocket ID runs in a new `security` namespace (created in Task 1) with SQLite on a VolSync-backed PVC, on the internal gateway only. Grafana and DSM use their own OIDC clients. Prowlarr is gated by an Envoy Gateway `SecurityPolicy`.
 
-**Tech Stack:** Flux, app-template 4.4.0, Envoy Gateway 1.7.1, External Secrets (Doppler), VolSync, Pocket ID 3.4.0.
+**Tech Stack:** Flux, app-template 5.3.0, Envoy Gateway 1.10.1, External Secrets (Doppler), VolSync, Pocket ID 3.4.0.
 
 **Spec:** `docs/superpowers/specs/2026-12-25-sso-pocket-id-design.md`
 
@@ -37,7 +37,7 @@
 **Files:**
 - Create: `kubernetes/apps/security/pocket-id/ks.yaml`
 - Create: `kubernetes/apps/security/pocket-id/app/{kustomization,helmrelease,ocirepository,externalsecret}.yaml`
-- Modify: `kubernetes/apps/security/kustomization.yaml` (add `./pocket-id/ks.yaml`)
+- Create: `kubernetes/apps/security/{kustomization,namespace}.yaml` (the namespace is not on `main`; the Kustomization lists `./pocket-id/ks.yaml`)
 - Create: `docs/runbooks/pocket-id.md`
 - Add to the PR: the spec and this plan
 
@@ -74,7 +74,7 @@ Expected: `ExternalSecret` (2), `HelmRelease`, `OCIRepository`, `PersistentVolum
 
 - [ ] **Step 4: Write the runbook**
 
-Cover: first-time setup at `/setup`; creating users (username, email, group, two passkeys); recovery with `kubectl -n security exec deploy/pocket-id -- /app/pocket-id one-time-access-token <username>`; that the backup needs `POCKET_ID_ENCRYPTION_KEY`.
+Cover: first-time setup at `/signup/setup`; creating users (username, email, group, two passkeys); recovery with `kubectl -n security exec deploy/pocket-id -- /app/pocket-id one-time-access-token <username>`; that the backup needs `POCKET_ID_ENCRYPTION_KEY`.
 
 - [ ] **Step 5: Commit, open the PR, wait for the owner to merge**
 
@@ -90,7 +90,7 @@ Expected: Ready `True`, pod `Running`, PVC `Bound`.
 Run: `kubectl -n observability exec deploy/grafana -c grafana -- sh -c 'curl -sS "${GF_SERVER_ROOT_URL/grafana./id.}/.well-known/openid-configuration"'`
 Expected: JSON whose `issuer` is `https://id.<domain>`. If the shell rejects the substitution, pass the URL literally. On a DNS or connection failure, stop and report: the fix is a design change (cluster DNS), not part of this task.
 
-- [ ] **Step 8 (owner):** Complete `/setup`, create groups `admins` and `users`, set an email on each user, register two passkeys.
+- [ ] **Step 8 (owner):** Complete `/signup/setup`, create groups `admins` and `users`, set an email on each user, register two passkeys.
 
 - [ ] **Step 9 (live, ask first):** Run the recovery command from the runbook and confirm its link signs in.
 

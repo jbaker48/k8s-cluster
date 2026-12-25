@@ -1,6 +1,6 @@
 # SSO with Pocket ID: design
 
-Date: 2026-12-25. Status: awaiting approval.
+Date: 2026-12-25. Status: approved.
 
 ## Intent
 

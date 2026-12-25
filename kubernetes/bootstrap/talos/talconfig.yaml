@@ -104,13 +104,40 @@ nodes:
             addresses:
               - 192.168.10.13/32
 
+  # Intel NUC8i5BEH (i5-8259U), the former talos03, back with new thermal paste
+  # and fan in Dec 2026. Worker only: a fourth control plane would give etcd an
+  # even member count. Its only disk is the WD Green SATA SSD (no Miroir pool;
+  # Miroir volumes attach to it diskless).
+  - hostname: "talos04"
+    ipAddress: "10.20.0.17"
+    installDiskSelector:
+      model: "WDC WDS240G2G0B-"
+    controlPlane: false
+    networkInterfaces:
+      # Onboard Intel I219-V (eno1)
+      - deviceSelector:
+          hardwareAddr: "1c:69:7a:01:1c:fb"
+        dhcp: false
+        addresses:
+          - "10.20.0.17/24"
+        routes:
+          - network: 0.0.0.0/0
+            gateway: "10.20.0.1"
+        mtu: 1500
+        vlans:
+          - vlanId: 10
+            dhcp: false
+            mtu: 1500
+            addresses:
+              - 192.168.10.14/32
+
 # Controller patches
 controlPlane:
-  nodeLabels:
+  nodeLabels: &nodeLabels
     topology.kubernetes.io/region: *clusterName
     topology.kubernetes.io/zone: m
 
-  schematic:
+  schematic: &schematic
     customization:
       extraKernelArgs:
         - apparmor=0 # Less security, more speed
@@ -133,7 +160,7 @@ controlPlane:
             - siderolabs/usb-modem-drivers
 
   patches:
-    - |-
+    - &kernelModules |-
       machine:
         kernel:
           modules:
@@ -147,7 +174,7 @@ controlPlane:
             # nothing autoloads it; the agent pod can't modprobe (EPERM)
             - name: dm_thin_pool
     # Configure containerd
-    - |-
+    - &containerd |-
       machine:
         files:
           - op: create
@@ -163,7 +190,7 @@ controlPlane:
                 discard_unpacked_layers = false
 
     # Disable search domain everywhere and enable host dns
-    - |-
+    - &resolver |-
       apiVersion: v1alpha1
       kind: ResolverConfig
       searchDomains:
@@ -174,7 +201,7 @@ controlPlane:
         forwardKubeDNSToHost: false
 
     # Mount openebs-hostpath in kubelet
-    - |-
+    - &kubeletMounts |-
       machine:
         kubelet:
           extraMounts:
@@ -187,7 +214,7 @@ controlPlane:
                 - rw
 
     # Configure kubelet
-    - |-
+    - &kubelet |-
       machine:
         kubelet:
           extraConfig:
@@ -254,7 +281,7 @@ controlPlane:
             - 10.20.0.0/24
 
     # Configure NFS mount options
-    - |
+    - &nfs |
       machine:
         files:
           - op: overwrite
@@ -266,14 +293,14 @@ controlPlane:
               hard=True
 
     # Configure static host entries
-    - |-
+    - &hostEntries |-
       machine:
         network:
           extraHostEntries:
             - ip: 10.20.0.250
 
     # Configure custom sysctls
-    - |-
+    - &sysctls |-
       machine:
         sysctls:
           fs.inotify.max_user_instances: 8192    # Watchdog
@@ -282,7 +309,7 @@ controlPlane:
           net.core.wmem_max: 67108864            # Cloudflared / QUIC
 
     # Configure udev rules
-    - |-
+    - &udev |-
       machine:
         udev:
           rules:
@@ -302,3 +329,20 @@ controlPlane:
             allowedKubernetesNamespaces:
               - actions-runner-system
               - system-upgrade
+
+# Worker patches: the node-level subset of the controller patches above.
+# Control-plane-only settings (etcd, scheduler, controller-manager, Talos API
+# access) stay in controlPlane.
+worker:
+  nodeLabels: *nodeLabels
+  schematic: *schematic
+  patches:
+    - *kernelModules
+    - *containerd
+    - *resolver
+    - *kubeletMounts
+    - *kubelet
+    - *nfs
+    - *hostEntries
+    - *sysctls
+    - *udev

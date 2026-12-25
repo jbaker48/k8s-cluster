@@ -24,6 +24,11 @@ servers:
           class error
       - name: prometheus
         parameters: 0.0.0.0:9153
+      # Pods cannot resolve internal hostnames (nodes use public DNS), so send
+      # the SSO issuer to the internal gateway. Remove this if pocket-id moves
+      # to envoy-external.
+      - name: rewrite
+        parameters: name exact id.${SECRET_DOMAIN} envoy-internal.network.svc.cluster.local
       - name: kubernetes
         parameters: cluster.local in-addr.arpa ip6.arpa
         configBlock: |-

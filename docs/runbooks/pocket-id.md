@@ -47,6 +47,15 @@ runs out, run the command again and use the new link.
 
 The image has no shell, so run the binary directly as above.
 
+## In-cluster DNS
+
+Nodes use public DNS, so pods cannot resolve internal hostnames. CoreDNS rewrites
+`id.<domain>` to the `envoy-internal` Service so apps can reach Pocket ID
+(`kubernetes/apps/kube-system/coredns/app/helm-values.yaml`).
+
+If `pocket-id` moves to `envoy-external`, remove the rewrite in the same PR. Left in
+place, pods keep calling a gateway that no longer serves the hostname.
+
 ## Backup and restore
 
 The backup is only usable together with `POCKET_ID_ENCRYPTION_KEY` (Doppler project

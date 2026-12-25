@@ -39,3 +39,12 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+    # 3. Gatus status checks call the Service directly.
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: gatus
+            io.kubernetes.pod.namespace: observability
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP

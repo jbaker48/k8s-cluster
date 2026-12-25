@@ -39,6 +39,18 @@ spec:
         annotations:
           reloader.stakater.com/auto: "true"
         pod:
+          affinity:
+            nodeAffinity:
+              # Prefer nodes holding a replica of the thumbs volume; a remote mount fails on network loss (#1282)
+              preferredDuringSchedulingIgnoredDuringExecution:
+                - weight: 100
+                  preference:
+                    matchExpressions:
+                      - key: kubernetes.io/hostname
+                        operator: In
+                        values:
+                          - talos01
+                          - talos03
           securityContext:
             # Access to /dev/dri for Quick Sync.
             supplementalGroups: [44, 10000]

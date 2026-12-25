@@ -47,6 +47,19 @@ runs out, run the command again and use the new link.
 
 The image has no shell, so run the binary directly as above.
 
+## Immich login
+
+1. In Pocket ID, add an OIDC client with client ID `immich`, restricted to the
+   `users` group, with these callback URLs:
+   - `https://immich.<domain>/auth/login`
+   - `https://immich.<domain>/user-settings`
+   - `app.immich:///oauth-callback`
+2. Put its client secret in Doppler as `OIDC_IMMICH_CLIENT_SECRET`.
+3. Give your Immich account the same email address as your Pocket ID user.
+
+Auto register is off. Before another person can sign in, create their Immich
+account with their Pocket ID email. Password login stays enabled as a fallback.
+
 ## In-cluster DNS
 
 Nodes use public DNS, so pods cannot resolve internal hostnames. CoreDNS rewrites

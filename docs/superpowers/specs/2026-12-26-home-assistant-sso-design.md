@@ -69,5 +69,5 @@ Centralise logins: Pocket ID is how people sign in. Home Assistant is next.
 - Each person signs in with a passkey on a browser and a phone and sees their own dashboards.
 - Opening Home Assistant from the local network in a private window asks for a login.
 - With Pocket ID scaled to zero, the emergency account signs in.
-- The tablet still shows its dashboard after a restart.
+- The walltab still shows its dashboard after a restart.
 - EMHASS and other token-based callers still work.

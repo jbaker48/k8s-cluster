@@ -4,18 +4,6 @@ logger:
   # logs:
   #   frigate.record: debug
 
-# The web route uses port 8971, which requires a Frigate login. Envoy terminates
-# TLS, so Frigate serves plain HTTP. Port 5000 has no login and stays in-cluster
-# for Home Assistant.
-tls:
-  enabled: false
-
-auth:
-  failed_login_rate_limit: "1/second;5/minute;20/hour"
-  # Pod network, so rate limits apply to the real client behind Envoy
-  trusted_proxies:
-    - 10.69.0.0/16
-
 birdseye:
   enabled: false
 

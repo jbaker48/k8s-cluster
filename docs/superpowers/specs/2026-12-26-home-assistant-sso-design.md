@@ -1,6 +1,6 @@
 # Home Assistant sign-in with Pocket ID: design
 
-Date: 2026-12-26. Status: draft.
+Date: 2026-12-26. Status: approved.
 
 Extends `2026-12-25-sso-pocket-id-design.md` and replaces its non-goal for Home Assistant.
 

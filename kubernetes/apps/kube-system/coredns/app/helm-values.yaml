@@ -34,8 +34,11 @@ servers:
         configBlock: |-
           pods insecure
           fallthrough in-addr.arpa ip6.arpa
+      # Upstream over TLS (TCP 853). The 4G uplink drops plain UDP DNS in bursts.
       - name: forward
-        parameters: . /etc/resolv.conf
+        parameters: . tls://1.1.1.1 tls://1.0.0.1
+        configBlock: |-
+          tls_servername cloudflare-dns.com
       - name: cache
         parameters: 30
       - name: loop

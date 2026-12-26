@@ -19,15 +19,16 @@
 - Pocket ID client ID `home-assistant`, public client with PKCE, no secret.
 - Callback `https://hass.<domain>/auth/oidc/callback`.
 - Groups `admins` and `users`; anyone in neither is refused.
+- The walltab already has its own login. Do not change its account, password or sessions.
 - Secrets are never printed. Do not read Home Assistant's `.storage/auth*` files: they hold session tokens.
 
 ## Review Focus
 
 1. A Home Assistant username differs from the Pocket ID username, even in case. Linking is an exact match. Expected: sign-in refused, no second user (Task 1 prerequisite, Task 3 check).
-2. The wall tablet relies on `trusted_networks` today. Expected: it is on its own account before that is removed (Task 4).
-3. Pocket ID is down when Home Assistant restarts. Expected: it starts and the emergency account signs in (Task 5).
+2. The cleanup in Task 4 catches the walltab. Expected: it stays signed in and its dashboard loads after a restart (Task 4).
+3. Pocket ID is down when Home Assistant restarts. Expected: it starts and the emergency account signs in (Task 4).
 4. The integration is missing, for example after a volume restore. Expected: password login still works, and the runbook says to reinstall through HACS (Task 1 runbook).
-5. Sessions created by the passwordless login outlive its removal. Expected: found and signed out (Task 5).
+5. Sessions created by the passwordless login outlive its removal. Expected: found and signed out (Task 4).
 
 ---
 
@@ -45,7 +46,7 @@
   - the owner account signs in with its password at `https://hass.<domain>/?skip_oidc_redirect=true` (today, without the query string);
   - each person's Home Assistant username (Settings → People → Users) equals their Pocket ID username exactly; change the Pocket ID one if not;
   - browsers and phone apps use `https://hass.<domain>`;
-  - whether anything besides people, including the tablet, relies on the passwordless login.
+  - whether anything besides people, other than the walltab, relies on the passwordless login.
 - [ ] **Step 2: Check Home Assistant reaches Pocket ID (live, ask first)**
 
 Run: `kubectl -n home exec deploy/home-assistant-v2 -c app -- python3 -c "import urllib.request,sys;print(urllib.request.urlopen(sys.argv[1],timeout=10).status)" https://id.<domain>/.well-known/openid-configuration`
@@ -114,26 +115,21 @@ Expected: "Config Validation" fails, because `custom_components` is gitignored a
 - [ ] **Step 5 (owner):** Each person opens `https://hass.<domain>`, chooses Pocket ID, and confirms they see their own dashboards and keep their admin or user rights. Repeat on their phone app with the code. A refused sign-in means the usernames differ.
 - [ ] **Step 6:** Check the logs for `auth_oidc` errors and `Denied` or `Not linking` warnings. Expected: none unexplained.
 
-### Task 4: Tablet account
-
-- [ ] **Step 1 (owner):** Create a local Home Assistant user `tablet`: not an administrator, "local access only" on, random password kept in the password manager.
-- [ ] **Step 2 (owner):** Sign the tablet out and in as `tablet` via the username and password form.
-- [ ] **Step 3 (owner):** Restart the tablet. Expected: the kiosk dashboard loads with no prompt. Fix any missing view before Task 5.
-
-### Task 5: Close the other routes (`home-assistant-config`)
+### Task 4: Close the other routes (`home-assistant-config`)
 
 **Files:**
 - Modify: `configuration.yaml` (`homeassistant.auth_providers`, `auth_oidc.features`)
 
 - [ ] **Step 1:** Remove the `trusted_networks` provider, keeping `- type: homeassistant`. Set `automatic_user_linking: false`; keep `require_existing_user: true`.
 - [ ] **Step 2:** Open the PR, wait for CI and the owner's merge.
-- [ ] **Step 3 (owner):** Signed in as the owner account, set every other person's password to a long random value that is not stored. Leave the owner and `tablet` accounts. Do not turn off "Allow person to login": it deletes the user.
-- [ ] **Step 4 (owner):** For each user, review Profile → Security → refresh tokens and remove sessions they don't recognise. Keep long-lived access tokens.
+- [ ] **Step 3 (owner):** Signed in as the owner account, set every other person's password to a long random value that is not stored. Leave the owner and walltab accounts. Do not turn off "Allow person to login": it deletes the user.
+- [ ] **Step 4 (owner):** For each user, except the walltab, review Profile → Security → refresh tokens and remove sessions they don't recognise. Keep long-lived access tokens.
 - [ ] **Step 5 (owner):** A private window on the home network asks for a login. A Pocket ID user still signs in. EMHASS and other token-based callers show no 401s.
-- [ ] **Step 6: Outage test (live, ask first)**
+- [ ] **Step 6 (owner):** Restart the walltab. Expected: its dashboard loads with no prompt.
+- [ ] **Step 7: Outage test (live, ask first)**
 
 Run: `flux suspend helmrelease -n security pocket-id && kubectl -n security scale deploy/pocket-id --replicas=0`, then restart Home Assistant.
-Expected: the owner account signs in at `/?skip_oidc_redirect=true`; the tablet still works.
+Expected: the owner account signs in at `/?skip_oidc_redirect=true`; the walltab still works.
 Restore: `kubectl -n security scale deploy/pocket-id --replicas=1 && flux resume helmrelease -n security pocket-id`, and confirm the pod is Ready.
 
-**Rollback for Task 3 or 5:** revert the merged PR in `home-assistant-config`; the merge restarts Home Assistant with the previous logins.
+**Rollback for Task 3 or 4:** revert the merged PR in `home-assistant-config`; the merge restarts Home Assistant with the previous logins.

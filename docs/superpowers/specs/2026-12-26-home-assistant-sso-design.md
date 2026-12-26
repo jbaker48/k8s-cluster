@@ -28,7 +28,7 @@ Centralise logins: Pocket ID is how people sign in. Home Assistant is next.
 ## Exceptions to central login
 
 - One local Home Assistant owner account with a password, for emergencies.
-- One local, non-admin account for the wall tablet, signed in once and left signed in.
+- The walltab keeps the login it already has. It is not changed.
 
 ## Approaches
 
@@ -53,9 +53,8 @@ Centralise logins: Pocket ID is how people sign in. Home Assistant is next.
 1. Check the prerequisites.
 2. Create the client, install the integration, add the config with the current logins still in place.
 3. Each person signs in through Pocket ID. Confirm they land on their existing user.
-4. Create the tablet account and sign the tablet in.
-5. Remove `trusted_networks`, turn linking off, randomise the other passwords.
-6. Review each user's active sessions and sign out stale ones.
+4. Remove `trusted_networks`, turn linking off, randomise the other passwords.
+5. Review each user's active sessions, except the walltab's, and sign out stale ones.
 
 ## Prerequisites to check
 
@@ -63,7 +62,7 @@ Centralise logins: Pocket ID is how people sign in. Home Assistant is next.
 - Each person's Home Assistant username matches their Pocket ID username.
 - Home Assistant can reach Pocket ID.
 - Everyone reaches Home Assistant at `https://hass.<domain>`, including from phone apps.
-- Whether anything besides people relies on `trusted_networks`.
+- Whether anything besides people and the walltab relies on `trusted_networks`.
 
 ## Done when
 

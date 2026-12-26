@@ -12,7 +12,7 @@ ERRORS=0
 # Required ReplicationSources as namespace/name.
 REQUIRED_SOURCES=(
     home/emhass home/evcc home/home-assistant home/home-assistant-v2
-    home/zigbee2mqtt media/bazarr media/lidarr media/photoprism media/plex
+    home/zigbee2mqtt media/bazarr media/lidarr media/plex
     media/prowlarr media/radarr media/sonarr network/unifi
     home/matter-server home/mosquitto home/frigate
 )

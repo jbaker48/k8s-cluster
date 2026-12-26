@@ -109,12 +109,6 @@ endpoints:
     conditions:
       - "[STATUS] == 200"
   - <<: *defaults
-    name: photoprism
-    group: media
-    url: http://photoprism.media.svc.cluster.local:2342/api/v1/status
-    conditions:
-      - "[STATUS] == 200"
-  - <<: *defaults
     name: sonarr
     group: media
     url: http://sonarr.media.svc.cluster.local:80/ping

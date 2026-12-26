@@ -29,7 +29,6 @@ APPS_TO_MIGRATE = [
     "media/bazarr/app",
     "media/lidarr/app",
     "media/overseerr/app",
-    "media/photoprism/app",
     "media/plex/app",
     "media/prowlarr/app",
     "media/radarr/app",

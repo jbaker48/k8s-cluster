@@ -103,7 +103,12 @@ spec:
         controller:  *app
         ports:
           http:
+            primary: true
             port: *port
+            appProtocol: kubernetes.io/ws
+          # Requires a login; the only port the web route uses
+          auth:
+            port: 8971
             appProtocol: kubernetes.io/ws
           rtsp:
             port: 8554
@@ -131,6 +136,10 @@ spec:
             sectionName: https
         hostnames:
           - *host
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: auth
 
     persistence:
       config:

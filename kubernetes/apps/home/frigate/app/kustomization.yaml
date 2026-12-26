@@ -6,6 +6,8 @@ namespace: home
 resources:
   - ./backendtrafficpolicy.yaml
   - ./externalsecret.yaml
+  - ./externalsecret-oidc.yaml
+  - ./securitypolicy.yaml
   - ./nodefeaturerule.yaml
   - ./nfs-pvc.yaml
   - ./helmrelease.yaml

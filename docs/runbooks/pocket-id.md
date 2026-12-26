@@ -71,6 +71,18 @@ everyone else is a Viewer. The local admin password login stays enabled; if its 
 matches a Pocket ID user and SSO fails with "user already exists", change the local
 admin's email in Grafana.
 
+## Frigate login
+
+Frigate has no SSO of its own, so Envoy signs users in before passing them to it.
+
+1. In Pocket ID, add an OIDC client with client ID `frigate`, callback URL
+   `https://frigate.<domain>/oauth2/callback`, restricted to the `admins` group.
+2. Put its client secret in Doppler as `OIDC_FRIGATE_CLIENT_SECRET`.
+
+Everyone who gets through is a Frigate admin. Home Assistant and Gatus connect
+inside the cluster and do not sign in. Until the secret exists, the web address
+returns an error instead of opening.
+
 ## In-cluster DNS
 
 Nodes use public DNS, so pods cannot resolve internal hostnames. CoreDNS rewrites

@@ -60,6 +60,17 @@ The image has no shell, so run the binary directly as above.
 Auto register is off. Before another person can sign in, create their Immich
 account with their Pocket ID email. Password login stays enabled as a fallback.
 
+## Grafana login
+
+1. In Pocket ID, add an OIDC client with client ID `grafana`, callback URL
+   `https://grafana.<domain>/login/generic_oauth` and PKCE on.
+2. Put its client secret in Doppler as `OIDC_GRAFANA_CLIENT_SECRET`.
+
+Every user needs an email address. Members of `admins` become Grafana server admins,
+everyone else is a Viewer. The local admin password login stays enabled; if its email
+matches a Pocket ID user and SSO fails with "user already exists", change the local
+admin's email in Grafana.
+
 ## In-cluster DNS
 
 Nodes use public DNS, so pods cannot resolve internal hostnames. CoreDNS rewrites

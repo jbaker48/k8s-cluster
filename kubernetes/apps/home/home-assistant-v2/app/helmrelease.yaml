@@ -76,6 +76,7 @@ spec:
               SECRET_TRUSTED_PROXIES_1: ${SVC_EXTERNAL_GW_ADDR}/32
               SECRET_TRUSTED_PROXIES_2: ${SVC_INTERNAL_GW_ADDR}/32
               SECRET_TRUSTED_PROXIES_3: ${CLUSTER_CIDR}
+              SECRET_OIDC_DISCOVERY_URL: https://id.${SECRET_DOMAIN}/.well-known/openid-configuration
               SECRET_AMBER_API_KEY:
                 valueFrom:
                   secretKeyRef:

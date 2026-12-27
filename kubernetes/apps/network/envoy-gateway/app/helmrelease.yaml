@@ -17,7 +17,7 @@ spec:
     cleanupOnFail: true
     crds: CreateReplace
     remediation:
-      strategy: uninstall
+      strategy: rollback
       retries: 3
   values:
     config:

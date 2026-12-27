@@ -29,7 +29,7 @@ spec:
           main:
             image:
               repository: evcc/evcc
-              tag: 0.321.0
+              tag: 0.321.1
             env:
               TZ: Australia/Sydney
             envFrom:

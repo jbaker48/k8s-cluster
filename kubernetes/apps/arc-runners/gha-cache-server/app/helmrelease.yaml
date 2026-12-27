@@ -22,18 +22,14 @@ spec:
   values:
     controllers:
       main:
-        # Load-bearing, not stylistic: the metadata store is SQLite on a shared RWX volume
-        # (pvc.yaml). A RollingUpdate would briefly run two Pods writing the same SQLite file.
+        # Load-bearing, not stylistic: the metadata store is SQLite on a ReadWriteOnce volume
+        # (pvc.yaml). A RollingUpdate would hang, or briefly run two Pods on the same file.
         strategy: Recreate
         containers:
           app:
             image:
               repository: ghcr.io/falcondev-oss/github-actions-cache-server
-              # Newest published non-digest, non-caged tag, enumerated live via the anonymous
-              # ghcr.io token endpoint at plan-06 execution time (2026-08-29):
-              #   curl -sI ".../v2/falcondev-oss/github-actions-cache-server/manifests/9.7.0"
-              #   -> docker-content-digest: sha256:3999b0202ec509f3b2084ef92cc50b408838e0d442b5997dd6dff2d89f4fe7b4
-              tag: "9.10.0"
+              tag: "10.1.0"
             env:
               # Trailing slash required — must be byte-identical to CUSTOM_ACTIONS_RESULTS_URL
               # on garmin-ci's runner container (../garmin-ci/app/helmrelease.yaml). Addressed by
@@ -47,9 +43,8 @@ spec:
               STORAGE_FILESYSTEM_PATH: /data/cache
               DB_DRIVER: sqlite
               DB_SQLITE_PATH: /data/cache-server.db
-              NITRO_PORT: "3000"
-              # Shorter than the upstream 90-day default (lib/schemas.ts,
-              # falcondev-oss/github-actions-cache-server@dev) — see pvc.yaml's sizing comment
+              PORT: "3000"
+              # Shorter than the upstream 90-day default — see pvc.yaml's sizing comment
               # for the reasoning. This is the eviction-policy discretion CONTEXT.md leaves open.
               CACHE_CLEANUP_OLDER_THAN_DAYS: "14"
             probes:
@@ -58,9 +53,6 @@ spec:
                 custom: true
                 spec:
                   httpGet:
-                    # routes/health.ts exists in the upstream source
-                    # (falcondev-oss/github-actions-cache-server@dev) — confirmed live rather
-                    # than assumed.
                     path: /health
                     port: 3000
                   initialDelaySeconds: 10
@@ -82,14 +74,8 @@ spec:
               allowPrivilegeEscalation: false
               capabilities:
                 drop: ["ALL"]
-              # readOnlyRootFilesystem deliberately NOT set: lib/storage.ts's own temp-file path
-              # (`tmp-${randomUUID()}`) resolves under STORAGE_FILESYSTEM_PATH via safePath(), so
-              # the app's own writes land on the mounted /data volume — but the upstream image is
-              # an unmodified node:25-alpine base (Dockerfile) and may have other writable-root
-              # expectations (npm/pnpm runtime state, etc.) that were not exhaustively checked
-              # against a live Pod in this plan. Left at the chart default (writable root) rather
-              # than guessed at; a future maintainer who wants read-only root should verify against
-              # a live Pod first and add an emptyDir for /tmp only if something breaks.
+              # readOnlyRootFilesystem deliberately NOT set: not yet tested against the v10 image
+              # (a static binary that should only write under /data).
             resources:
               # Long-lived Pod holding idle requests against the cluster's free-capacity budget
               # (39-07 sizes the concurrency ceiling against that budget, unlike the ephemeral
@@ -108,7 +94,7 @@ spec:
             port: 3000
     persistence:
       data:
-        existingClaim: gha-cache-server
+        existingClaim: gha-cache-server-data
         globalMounts:
           - path: /data
     # No `route` key: this service is cluster-internal only (T-39-32) and must not be exposed

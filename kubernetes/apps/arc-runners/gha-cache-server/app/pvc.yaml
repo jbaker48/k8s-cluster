@@ -1,11 +1,8 @@
 ---
-# D-07: Miroir RWX with the filesystem storage driver, not S3 — this cluster has no MinIO and
-# no object store, so the S3 driver would mean standing up a second new component inside this
-# plan. RWX on miroir-replicated is served as an NFS share by the Miroir gateway (gateway.enabled
-# in the miroir HelmRelease); the volume is a normal single-writer DRBD volume under the hood.
-# gha-cache-server runs strategy: Recreate with exactly one replica (see helmrelease.yaml), so
-# single-writer semantics for the SQLite metadata store hold regardless. The cache starts empty
-# after the Miroir rebuild; it is a cache and refills on demand.
+# ReadWriteOnce, not ReadWriteMany: Miroir serves RWX volumes over NFS, and cache server v10
+# always opens SQLite in WAL mode, which SQLite does not support on network filesystems.
+# One replica with strategy: Recreate (helmrelease.yaml) never needs shared access.
+# The filesystem storage driver is used because this cluster has no object store.
 #
 # Sizing: 20Gi, twice GitHub's own 10 GB/repo reference point (39-CONTEXT.md's stated yardstick),
 # combined with a 14-day cleanup window (CACHE_CLEANUP_OLDER_THAN_DAYS in helmrelease.yaml, shorter
@@ -16,11 +13,11 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: gha-cache-server
+  name: gha-cache-server-data
   namespace: arc-runners
 spec:
   accessModes:
-    - ReadWriteMany
+    - ReadWriteOnce
   resources:
     requests:
       storage: 20Gi

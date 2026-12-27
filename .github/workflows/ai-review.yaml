@@ -121,6 +121,9 @@ jobs:
           ref: >-
             ${{ github.event_name == 'workflow_dispatch'
             && github.workflow_sha || steps.pr.outputs.base_sha }}
+          # v4 reads the base and head commits from this clone and refuses to
+          # review if either is missing. The PR head is fetched, not checked out.
+          fetch-depth: 0
 
       # Appended to the action's built-in prompt (system_prompt_mode: append),
       # so its own instructions and output schema stay intact. Shared policy
@@ -150,6 +153,9 @@ jobs:
             } >> "$out"
             echo "included $f ($(wc -c < "$f") bytes)"
           done
+          # v4 has no MCP or evidence-provider support, so add konflate's
+          # rendered diff here. The script exits 0 even when konflate is down.
+          python3 .github/scripts/konflate_evidence.py >> "$out"
           echo "path=$out" >> "$GITHUB_OUTPUT"
         env:
           HEAD_REF: ${{ steps.pr.outputs.head_ref }}
@@ -158,8 +164,8 @@ jobs:
       - name: AI PR Review
         id: review
         if: ${{ steps.pr.outputs.draft != 'true' }}
-        uses: misospace/pr-reviewer-action@7a1a4d8e61f3c18687696919d55b6369794a6f1f # v3.11.2
-        # v3 inputs are kebab-case (docs/v3-migration.md in the action repo).
+        uses: misospace/pr-reviewer-action@c9f4c6b32eed0f27508265eb4533bf3484bec2b0 # v4.0.1
+        # Input changes per major: docs/v4-migration.md in the action repo.
         # The last block pins v2 behaviour for defaults that changed in v3.
         with:
           github-token: ${{ steps.app-token.outputs.token }}
@@ -173,7 +179,6 @@ jobs:
           ai-fallback-model: qwen3-plus
           ai-fallback-api-key: ${{ secrets.PR_REVIEWER_LITELLM_KEY }}
           on-model-failure: notice
-          tool-mode: native_loop
           tool-max-requests: "4"
           tool-max-rounds: "2"
           tool-loop-wall-clock-sec: "180"
@@ -184,38 +189,19 @@ jobs:
           tool-corpus-max-bytes: "30000"
           tool-max-tokens-per-turn: "8000"
           tool-allowed-gh-api-repos: "${{ steps.pr.outputs.repo }}"
-          tool-enable-for-forks: "false"
-          tool-mcp-servers: "konflate=http://konflate.ai.svc.cluster.local:8080/mcp"
           standards-file: AGENTS.md
           system-prompt-file: ${{ steps.prompt.outputs.path }}
           system-prompt-mode: append
-          evidence-providers-file: .github/konflate-evidence-providers.json
           force-review: ${{ inputs.force_review || 'false' }}
           # Keep v2 behaviour: sticky comment, model's own verdict, no inline
-          # comments, no specialist passes, no waiting on CI.
+          # comments, no waiting on CI.
           publish-mode: comment
           verdict-policy: model
           inline-findings: "false"
-          deep-review: "false"
           ci-status-check: "false"
 
-      - name: Surface tool harness evidence trail
-        if: ${{ always() && steps.pr.outputs.draft != 'true' }}
-        run: |
-          # The action logs only an aggregate count of tool calls. Per-call
-          # detail, including MCP tool names like mcp__konflate__*, is in
-          # the secret-masked tool-harness.md in the job workspace (still
-          # written by v3). Print it so konflate calls show in the run log.
-          if [ -f tool-harness.md ]; then
-            cat tool-harness.md
-          else
-            echo "tool-harness.md not found (tool-mode may be off, or the loop degraded before any call)"
-          fi
-          # Show that the standards file and the konflate evidence reached
-          # the review corpus.
-          echo "::group::standards-context.md (first 5 lines)"
-          head -n 5 standards-context.md 2>/dev/null || echo "standards-context.md not found"
-          echo "::endgroup::"
-          echo "::group::evidence-providers.md"
-          cat evidence-providers.md 2>/dev/null || echo "evidence-providers.md not found"
-          echo "::endgroup::"
+      - name: Show konflate evidence
+        if: ${{ always() && steps.prompt.outputs.path != '' }}
+        run: sed -n '/^## konflate evidence/,$p' "$PROMPT_FILE"
+        env:
+          PROMPT_FILE: ${{ steps.prompt.outputs.path }}

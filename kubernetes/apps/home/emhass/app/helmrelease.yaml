@@ -27,7 +27,7 @@ spec:
           app:
             image:
               repository: ghcr.io/davidusb-geek/emhass
-              tag: v0.20.0
+              tag: v0.21.0
             env:
               TZ: Australia/Sydney
               EMHASS_API_TOKEN:

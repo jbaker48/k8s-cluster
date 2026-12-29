@@ -21,4 +21,14 @@ spec:
       matchFeatures:
         - feature: system.name
           matchExpressions:
-            nodename: { op: In, value: ["talos03"] }
+            nodename: { op: In, value: ["talos03", "talos04"] }
+    # talos04 is mainly for CI: other pods avoid it unless they have nowhere better to go.
+    - name: ci-runner-slots.dedicated
+      taints:
+        - key: ci.home.arpa/dedicated
+          value: "true"
+          effect: PreferNoSchedule
+      matchFeatures:
+        - feature: system.name
+          matchExpressions:
+            nodename: { op: In, value: ["talos04"] }

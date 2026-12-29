@@ -27,10 +27,10 @@ spec:
     githubConfigSecret: arc-github-secret-garmin-ci
     minRunners: 0
     # Runner pods are capped by ci.home.arpa/runner-slot, which node-feature-discovery
-    # advertises per node (tools/node-feature-discovery/rules/ci-runner-slots.yaml): 4 in total,
+    # advertises per node (tools/node-feature-discovery/rules/ci-runner-slots.yaml): 6 in total,
     # shared with garmin-ci-dind. Pending runners count toward maxRunners. Change the slot
     # counts and this value together.
-    maxRunners: 4
+    maxRunners: 6
     controllerServiceAccount:
       namespace: arc-systems
       name: actions-runner-controller-gha-rs-controller
@@ -43,10 +43,16 @@ spec:
         automountServiceAccountToken: false
         affinity:
           nodeAffinity:
-            # talos03 is the lightly loaded node with the most thermal headroom, so fill it
-            # first.
+            # talos04 is dedicated to CI, so fill it first, then talos03, the lightly loaded
+            # node with the most thermal headroom.
             preferredDuringSchedulingIgnoredDuringExecution:
               - weight: 100
+                preference:
+                  matchExpressions:
+                    - key: kubernetes.io/hostname
+                      operator: In
+                      values: ["talos04"]
+              - weight: 50
                 preference:
                   matchExpressions:
                     - key: kubernetes.io/hostname
@@ -61,6 +67,9 @@ spec:
         # existing precedent already used twice in this repo for the same reason: 61fbf0e3
         # (cloudnative-pg cluster17) and 68c6f1ab (intel-gpu-plugin).
         tolerations:
+          - key: ci.home.arpa/dedicated
+            operator: Exists
+            effect: PreferNoSchedule
           - key: dedicated
             operator: Equal
             value: frigate

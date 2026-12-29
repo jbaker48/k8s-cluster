@@ -28,7 +28,7 @@ spec:
     # Sized jointly with garmin-ci; see the comment above maxRunners in
     # ../../../arc-runners/garmin-ci/app/helmrelease.yaml (garmin-ai-coach#694).
     minRunners: 0
-    maxRunners: 4
+    maxRunners: 6
     controllerServiceAccount:
       namespace: arc-systems
       name: actions-runner-controller-gha-rs-controller
@@ -50,10 +50,16 @@ spec:
         automountServiceAccountToken: false
         affinity:
           nodeAffinity:
-            # talos03 is the lightly loaded node with the most thermal headroom, so fill it
-            # first.
+            # talos04 is dedicated to CI, so fill it first, then talos03, the lightly loaded
+            # node with the most thermal headroom.
             preferredDuringSchedulingIgnoredDuringExecution:
               - weight: 100
+                preference:
+                  matchExpressions:
+                    - key: kubernetes.io/hostname
+                      operator: In
+                      values: ["talos04"]
+              - weight: 50
                 preference:
                   matchExpressions:
                     - key: kubernetes.io/hostname
@@ -69,6 +75,9 @@ spec:
         # 61fbf0e3 (cloudnative-pg cluster17) and 68c6f1ab (intel-gpu-plugin), and carried
         # into garmin-ci-dind because this scale set schedules on the same node.
         tolerations:
+          - key: ci.home.arpa/dedicated
+            operator: Exists
+            effect: PreferNoSchedule
           - key: dedicated
             operator: Equal
             value: frigate

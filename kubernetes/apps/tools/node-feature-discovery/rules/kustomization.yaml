@@ -3,6 +3,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+  - ./ci-runner-slots.yaml
   - ./e1000e.yaml
   - ./google-coral-device.yaml
   - ./zigbee-usb.yaml

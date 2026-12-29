@@ -50,15 +50,15 @@ spec:
         automountServiceAccountToken: false
         affinity:
           nodeAffinity:
-            # talos01 has the most cores (16) and the most free CPU and memory,
-            # so prefer it.
+            # talos03 is the lightly loaded node with the most thermal headroom, so fill it
+            # first.
             preferredDuringSchedulingIgnoredDuringExecution:
               - weight: 100
                 preference:
                   matchExpressions:
                     - key: kubernetes.io/hostname
                       operator: In
-                      values: ["talos01"]
+                      values: ["talos03"]
         # Discovered live during 39-01 Task 3: talos02 (the node D-01/D-02 measured as the
         # only one with request headroom) carries a stale dedicated=frigate:NoSchedule taint
         # left over from eac3ac1d, even though 2273acd4 moved Frigate itself off talos02 in
@@ -115,6 +115,7 @@ spec:
                 cpu: 250m
                 memory: 2Gi
               limits:
+                cpu: "2"
                 memory: 8Gi
             volumeMounts:
               - name: work
@@ -161,8 +162,12 @@ spec:
               requests:
                 cpu: 250m
                 memory: 2Gi
+                # One slot per runner pod; see garmin-ci's maxRunners comment.
+                ci.home.arpa/runner-slot: "1"
               limits:
+                cpu: "2"
                 memory: 10Gi
+                ci.home.arpa/runner-slot: "1"
             volumeMounts:
               - name: work
                 mountPath: /home/runner/_work

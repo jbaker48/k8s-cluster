@@ -26,17 +26,11 @@ spec:
     githubConfigUrl: "https://github.com/jbaker48/garmin-ai-coach"
     githubConfigSecret: arc-github-secret-garmin-ci
     minRunners: 0
-    # garmin-ci (300m/2Gi) and garmin-ci-dind (pod 500m/4Gi: runner 250m/2Gi +
-    # dind 250m/2Gi) share all three nodes; size jointly. Pending runners count
-    # toward maxRunners.
-    # Live read 2026-12-24 with no runner pods; budget = 0.8 x (allocatable - requests):
-    # talos01: free 12.9 cores/34.6Gi; budget 10.3 cores/27.7Gi.
-    # talos02: free 6.4 cores/16.5Gi; budget 5.1 cores/13.2Gi.
-    # talos03: free 9.5 cores/34.4Gi; budget 7.6 cores/27.5Gi.
-    # Joint: 8 x 2Gi + 4 x 4Gi = 32Gi <= 68.4Gi; CPU 8 x 300m + 4 x 500m = 4.4 cores.
-    # Requests unchanged: bootstrap jest memory needs; no usage data supports cutting.
-    # Re-derive these numbers before changing the value again; do not just bump the integer.
-    maxRunners: 8
+    # Runner pods are capped by ci.home.arpa/runner-slot, which node-feature-discovery
+    # advertises per node (tools/node-feature-discovery/rules/ci-runner-slots.yaml): 4 in total,
+    # shared with garmin-ci-dind. Pending runners count toward maxRunners. Change the slot
+    # counts and this value together.
+    maxRunners: 4
     controllerServiceAccount:
       namespace: arc-systems
       name: actions-runner-controller-gha-rs-controller
@@ -49,15 +43,15 @@ spec:
         automountServiceAccountToken: false
         affinity:
           nodeAffinity:
-            # talos01 has the most cores (16) and the most free CPU and memory,
-            # so prefer it.
+            # talos03 is the lightly loaded node with the most thermal headroom, so fill it
+            # first.
             preferredDuringSchedulingIgnoredDuringExecution:
               - weight: 100
                 preference:
                   matchExpressions:
                     - key: kubernetes.io/hostname
                       operator: In
-                      values: ["talos01"]
+                      values: ["talos03"]
         # Discovered live during 39-01 Task 3: talos02 (the node D-01/D-02 measured as the
         # only one with request headroom) carries a stale dedicated=frigate:NoSchedule taint
         # left over from eac3ac1d, even though 2273acd4 moved Frigate itself off talos02 in
@@ -134,5 +128,9 @@ spec:
                 # the scheduler reserves for it shrinks toward the observed 302Mi.
                 cpu: 300m
                 memory: 2Gi
+                ci.home.arpa/runner-slot: "1"
               limits:
+                # Keeps one job from using every thread on a thermally limited node.
+                cpu: "3"
                 memory: 8Gi
+                ci.home.arpa/runner-slot: "1"

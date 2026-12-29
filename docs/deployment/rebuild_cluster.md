@@ -57,6 +57,7 @@ Before rebuilding, ensure these files exist:
 | talos01 | 10.20.0.14 | Control plane node |
 | talos02 | 10.20.0.15 | Control plane node |
 | talos03 | 10.20.0.16 | Control plane node |
+| talos04 | 10.20.0.17 | Worker node |
 | Pod Network | 10.69.0.0/16 | Container networking |
 | Service Network | 10.96.0.0/16 | Kubernetes services |
 

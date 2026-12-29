@@ -18,6 +18,10 @@ spec:
       strategy: rollback
       retries: 3
   values:
+    agent:
+      # Base directory of talos04's placeholder loopfile pool
+      loopfileBaseDirs:
+        - /var/lib/miroir
     gateway:
       enabled: true
     monitoring:

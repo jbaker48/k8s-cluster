@@ -3,3 +3,4 @@ talosconfig
 home-kubernetes-talos01.yaml
 home-kubernetes-talos02.yaml
 old/
+home-kubernetes-talos04.yaml

@@ -26,6 +26,9 @@ spec:
   uninstall:
     keepHistory: false
   values:
+    master:
+      # Lets NodeFeatureRules set taints (see ../rules/ci-runner-slots.yaml)
+      enableTaints: true
     worker:
       config:
         core:

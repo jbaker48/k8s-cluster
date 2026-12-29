@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/nfd.k8s-sigs.io/nodefeaturerule_v1alpha1.json
+apiVersion: nfd.k8s-sigs.io/v1alpha1
+kind: NodeFeatureRule
+metadata:
+  name: ci-runner-slots
+spec:
+  # How many garmin-ci runner pods each node takes, across both scale sets. The nodes hit 100C
+  # under unbounded CI load; raise a count only after watching temperatures under load.
+  rules:
+    - name: ci-runner-slots.one
+      extendedResources:
+        ci.home.arpa/runner-slot: "1"
+      matchFeatures:
+        - feature: system.name
+          matchExpressions:
+            nodename: { op: In, value: ["talos01", "talos02"] }
+    - name: ci-runner-slots.two
+      extendedResources:
+        ci.home.arpa/runner-slot: "2"
+      matchFeatures:
+        - feature: system.name
+          matchExpressions:
+            nodename: { op: In, value: ["talos03"] }

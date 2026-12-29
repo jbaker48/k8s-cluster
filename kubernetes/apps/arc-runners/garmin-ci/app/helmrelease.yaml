@@ -105,8 +105,13 @@ spec:
           # an untracked pin is exactly the D-06 failure mode the comment above
           # already documents once. Digest re-verified live immediately before
           # this edit landed (see 39-06-SUMMARY.md).
+          #
+          # The image below is that same falcondev-oss build plus the system packages
+          # Playwright's Chromium needs, so browser jobs skip apt. It is built in
+          # jbaker48/containers and keeps the runner's version as its tag: merge the
+          # runner update there first, then the update here.
           - name: runner
-            image: ghcr.io/falcondev-oss/actions-runner:2.338.2@sha256:462ebdbc95fabf0bdf264ffe02ff5182665c6d99ac0f870b67d7f649c1ef1746
+            image: ghcr.io/jbaker48/actions-runner:2.338.2@sha256:6950ba065ac09e7532cbaa547ebbaa6a4b6a5e07aead2963dec69b9c876de716
             imagePullPolicy: IfNotPresent
             command: ["/home/runner/run.sh"]
             env:

@@ -31,10 +31,23 @@ spec:
             image:
               repository: ghcr.io/qdm12/gluetun
               tag: v3.41.4@sha256:b395fc6795b153dbbbee49e30a44b3684dc111e924d4ccdf0b48d9c42a40a3f6
+            # gluetun only accepts an IP on the `remote` line, and ExpressVPN's IPs
+            # change. Resolve the hostname on every start. Cluster DNS is named
+            # explicitly because gluetun leaves resolv.conf pointing at itself.
+            command: ["/bin/sh", "-c"]
+            args:
+              - |
+                set -eu
+                host=$(awk '$1 == "remote" {print $2; exit}' /vpn/custom.ovpn)
+                ip=$(nslookup -type=a "$host" 10.96.0.10 | awk '/^Name:/ {found = 1} found && /^Address/ {print $NF; exit}')
+                if [ -z "$ip" ]; then echo "could not resolve $host" >&2; exit 1; fi
+                echo "using $ip for $host"
+                awk -v ip="$ip" '$1 == "remote" {$2 = ip} {print}' /vpn/custom.ovpn > /tmp/custom.ovpn
+                exec /gluetun-entrypoint
             env:
               VPN_SERVICE_PROVIDER: custom
               VPN_TYPE: openvpn
-              OPENVPN_CUSTOM_CONFIG: /gluetun/custom.ovpn
+              OPENVPN_CUSTOM_CONFIG: /tmp/custom.ovpn
               FIREWALL_INPUT_PORTS: "8080"
               FIREWALL_OUTBOUND_SUBNETS: "${CLUSTER_CIDR},${SERVICE_CIDR}"
             envFrom:
@@ -42,6 +55,16 @@ spec:
                   name: qbittorrent-secret
             restartPolicy: Always
             probes:
+              # Restarting re-resolves the hostname if the server has gone away.
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command: ["/gluetun-entrypoint", "healthcheck"]
+                  periodSeconds: 30
+                  timeoutSeconds: 10
+                  failureThreshold: 10
               startup:
                 enabled: true
                 custom: true
@@ -159,6 +182,6 @@ spec:
         advancedMounts:
           qbittorrent:
             gluetun:
-              - path: /gluetun/custom.ovpn
+              - path: /vpn/custom.ovpn
                 subPath: custom.ovpn
                 readOnly: true

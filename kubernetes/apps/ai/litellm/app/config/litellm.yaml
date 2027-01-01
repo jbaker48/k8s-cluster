@@ -146,6 +146,15 @@ model_list:
       api_key: {{ .LITELLM_OPENROUTER_API_KEY }}
       reasoning_effort: high
 
+# -*= AI Review =*-
+# Model for .github/workflows/ai-review.yaml, pinned to a dated release.
+# Not in any router pool.
+
+  - model_name: deepseek-v4.1-flash
+    litellm_params:
+      model: openrouter/deepseek/deepseek-v4.1-flash-1214
+      api_key: {{ .LITELLM_OPENROUTER_API_KEY }}
+
 # -*= Adaptive router aliases =*-
 # adaptive_router_config must be inside litellm_params (not auto_router_config — that's a file path)
 

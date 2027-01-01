@@ -1,6 +1,6 @@
 # Home Assistant sign-in with Pocket ID
 
-Home Assistant uses the `hass-oidc-auth` integration (installed through HACS), configured in `jbaker48/home-assistant-config`. Design: `docs/superpowers/specs/2026-12-26-home-assistant-sso-design.md`.
+Home Assistant uses the `hass-oidc-auth` integration (installed through HACS), configured in `jbaker48/home-assistant-config`.
 
 ## Add a person
 

@@ -20,13 +20,13 @@ tests:
               namespace: arc-systems
               scale_set: garmin-ci
             exp_annotations:
-              summary: 'ARC listener for garmin-ci has not been Running for 15 minutes. Likely cause: runner image below GitHub''s minimum; merge the Renovate "ARC runner image" PR. See https://github.com/jbaker48/k8s-cluster/blob/main/docs/sre-agent/AUTOMERGE-OWNER.md#arc-runner-image-tracking'
+              summary: 'ARC listener for garmin-ci has not been Running for 15 minutes. Likely cause: runner image below GitHub''s minimum; merge the Renovate "ARC runner image" PR. See https://github.com/jbaker48/k8s-cluster/blob/main/docs/operations/arc-runner-images.md'
           - exp_labels:
               severity: critical
               namespace: arc-systems
               scale_set: garmin-ci-dind
             exp_annotations:
-              summary: 'ARC listener for garmin-ci-dind has not been Running for 15 minutes. Likely cause: runner image below GitHub''s minimum; merge the Renovate "ARC runner image" PR. See https://github.com/jbaker48/k8s-cluster/blob/main/docs/sre-agent/AUTOMERGE-OWNER.md#arc-runner-image-tracking'
+              summary: 'ARC listener for garmin-ci-dind has not been Running for 15 minutes. Likely cause: runner image below GitHub''s minimum; merge the Renovate "ARC runner image" PR. See https://github.com/jbaker48/k8s-cluster/blob/main/docs/operations/arc-runner-images.md'
       - eval_time: 20m
         alertname: ARCListenerNotRunning
         exp_alerts:
@@ -35,13 +35,13 @@ tests:
               namespace: arc-systems
               scale_set: garmin-ci
             exp_annotations:
-              summary: 'ARC listener for garmin-ci has not been Running for 15 minutes. Likely cause: runner image below GitHub''s minimum; merge the Renovate "ARC runner image" PR. See https://github.com/jbaker48/k8s-cluster/blob/main/docs/sre-agent/AUTOMERGE-OWNER.md#arc-runner-image-tracking'
+              summary: 'ARC listener for garmin-ci has not been Running for 15 minutes. Likely cause: runner image below GitHub''s minimum; merge the Renovate "ARC runner image" PR. See https://github.com/jbaker48/k8s-cluster/blob/main/docs/operations/arc-runner-images.md'
           - exp_labels:
               severity: critical
               namespace: arc-systems
               scale_set: garmin-ci-dind
             exp_annotations:
-              summary: 'ARC listener for garmin-ci-dind has not been Running for 15 minutes. Likely cause: runner image below GitHub''s minimum; merge the Renovate "ARC runner image" PR. See https://github.com/jbaker48/k8s-cluster/blob/main/docs/sre-agent/AUTOMERGE-OWNER.md#arc-runner-image-tracking'
+              summary: 'ARC listener for garmin-ci-dind has not been Running for 15 minutes. Likely cause: runner image below GitHub''s minimum; merge the Renovate "ARC runner image" PR. See https://github.com/jbaker48/k8s-cluster/blob/main/docs/operations/arc-runner-images.md'
   - name: Both listeners Running
     interval: 1m
     input_series:
@@ -67,7 +67,7 @@ tests:
               namespace: arc-systems
               scale_set: garmin-ci
             exp_annotations:
-              summary: 'ARC listener for garmin-ci has not been Running for 15 minutes. Likely cause: runner image below GitHub''s minimum; merge the Renovate "ARC runner image" PR. See https://github.com/jbaker48/k8s-cluster/blob/main/docs/sre-agent/AUTOMERGE-OWNER.md#arc-runner-image-tracking'
+              summary: 'ARC listener for garmin-ci has not been Running for 15 minutes. Likely cause: runner image below GitHub''s minimum; merge the Renovate "ARC runner image" PR. See https://github.com/jbaker48/k8s-cluster/blob/main/docs/operations/arc-runner-images.md'
   - name: garmin-ci listener cannot satisfy DinD
     interval: 1m
     input_series:
@@ -82,7 +82,7 @@ tests:
               namespace: arc-systems
               scale_set: garmin-ci-dind
             exp_annotations:
-              summary: 'ARC listener for garmin-ci-dind has not been Running for 15 minutes. Likely cause: runner image below GitHub''s minimum; merge the Renovate "ARC runner image" PR. See https://github.com/jbaker48/k8s-cluster/blob/main/docs/sre-agent/AUTOMERGE-OWNER.md#arc-runner-image-tracking'
+              summary: 'ARC listener for garmin-ci-dind has not been Running for 15 minutes. Likely cause: runner image below GitHub''s minimum; merge the Renovate "ARC runner image" PR. See https://github.com/jbaker48/k8s-cluster/blob/main/docs/operations/arc-runner-images.md'
   - name: Existing but non-Running listeners
     interval: 1m
     input_series:
@@ -102,13 +102,13 @@ tests:
               namespace: arc-systems
               scale_set: garmin-ci
             exp_annotations:
-              summary: 'ARC listener for garmin-ci has not been Running for 15 minutes. Likely cause: runner image below GitHub''s minimum; merge the Renovate "ARC runner image" PR. See https://github.com/jbaker48/k8s-cluster/blob/main/docs/sre-agent/AUTOMERGE-OWNER.md#arc-runner-image-tracking'
+              summary: 'ARC listener for garmin-ci has not been Running for 15 minutes. Likely cause: runner image below GitHub''s minimum; merge the Renovate "ARC runner image" PR. See https://github.com/jbaker48/k8s-cluster/blob/main/docs/operations/arc-runner-images.md'
           - exp_labels:
               severity: critical
               namespace: arc-systems
               scale_set: garmin-ci-dind
             exp_annotations:
-              summary: 'ARC listener for garmin-ci-dind has not been Running for 15 minutes. Likely cause: runner image below GitHub''s minimum; merge the Renovate "ARC runner image" PR. See https://github.com/jbaker48/k8s-cluster/blob/main/docs/sre-agent/AUTOMERGE-OWNER.md#arc-runner-image-tracking'
+              summary: 'ARC listener for garmin-ci-dind has not been Running for 15 minutes. Likely cause: runner image below GitHub''s minimum; merge the Renovate "ARC runner image" PR. See https://github.com/jbaker48/k8s-cluster/blob/main/docs/operations/arc-runner-images.md'
   - name: Deleted listeners and recovery
     interval: 1m
     input_series:
@@ -128,13 +128,13 @@ tests:
               namespace: arc-systems
               scale_set: garmin-ci
             exp_annotations:
-              summary: 'ARC listener for garmin-ci has not been Running for 15 minutes. Likely cause: runner image below GitHub''s minimum; merge the Renovate "ARC runner image" PR. See https://github.com/jbaker48/k8s-cluster/blob/main/docs/sre-agent/AUTOMERGE-OWNER.md#arc-runner-image-tracking'
+              summary: 'ARC listener for garmin-ci has not been Running for 15 minutes. Likely cause: runner image below GitHub''s minimum; merge the Renovate "ARC runner image" PR. See https://github.com/jbaker48/k8s-cluster/blob/main/docs/operations/arc-runner-images.md'
           - exp_labels:
               severity: critical
               namespace: arc-systems
               scale_set: garmin-ci-dind
             exp_annotations:
-              summary: 'ARC listener for garmin-ci-dind has not been Running for 15 minutes. Likely cause: runner image below GitHub''s minimum; merge the Renovate "ARC runner image" PR. See https://github.com/jbaker48/k8s-cluster/blob/main/docs/sre-agent/AUTOMERGE-OWNER.md#arc-runner-image-tracking'
+              summary: 'ARC listener for garmin-ci-dind has not been Running for 15 minutes. Likely cause: runner image below GitHub''s minimum; merge the Renovate "ARC runner image" PR. See https://github.com/jbaker48/k8s-cluster/blob/main/docs/operations/arc-runner-images.md'
       - eval_time: 20m
         alertname: ARCListenerNotRunning
         exp_alerts: []
@@ -154,10 +154,10 @@ tests:
               namespace: arc-systems
               scale_set: garmin-ci
             exp_annotations:
-              summary: 'ARC listener for garmin-ci has not been Running for 15 minutes. Likely cause: runner image below GitHub''s minimum; merge the Renovate "ARC runner image" PR. See https://github.com/jbaker48/k8s-cluster/blob/main/docs/sre-agent/AUTOMERGE-OWNER.md#arc-runner-image-tracking'
+              summary: 'ARC listener for garmin-ci has not been Running for 15 minutes. Likely cause: runner image below GitHub''s minimum; merge the Renovate "ARC runner image" PR. See https://github.com/jbaker48/k8s-cluster/blob/main/docs/operations/arc-runner-images.md'
           - exp_labels:
               severity: critical
               namespace: arc-systems
               scale_set: garmin-ci-dind
             exp_annotations:
-              summary: 'ARC listener for garmin-ci-dind has not been Running for 15 minutes. Likely cause: runner image below GitHub''s minimum; merge the Renovate "ARC runner image" PR. See https://github.com/jbaker48/k8s-cluster/blob/main/docs/sre-agent/AUTOMERGE-OWNER.md#arc-runner-image-tracking'
+              summary: 'ARC listener for garmin-ci-dind has not been Running for 15 minutes. Likely cause: runner image below GitHub''s minimum; merge the Renovate "ARC runner image" PR. See https://github.com/jbaker48/k8s-cluster/blob/main/docs/operations/arc-runner-images.md'

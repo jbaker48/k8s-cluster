@@ -15,7 +15,7 @@ Self-hosted Kubernetes cluster: **Talos Linux** nodes, **Flux CD** GitOps, **SOP
 - `kubernetes/components/` and `kubernetes/templates/volsync/` - shared Kustomize components and VolSync templates
 - `.taskfiles/` and `Taskfile.yaml` - task definitions; `scripts/` - validation and fix scripts
 - `.github/` - workflows, `renovate.json5`, labels
-- `docs/` - runbooks and notes; `docs/sre-agent/` is archived
+- `docs/` - runbooks and notes
 
 ## Commands
 
@@ -98,8 +98,8 @@ Skills live in `.agents/skills/` (`.claude/skills` links to it).
 
 ## Workflow
 
-Track work in GitHub issues on this repo; raise anything you find as an issue with its evidence. `k8s-*` IDs in code and docs are retired Beads IDs; see `.archive/agent-workflow/README.md`.
+Track work in GitHub issues on this repo; raise anything you find as an issue with its evidence. `k8s-*` IDs in code and docs are retired Beads IDs.
+
+This repository is public. Keep plans, specs and design docs local; never commit them.
 
 Use non-interactive flags for file operations (`cp -f`, `mv -f`, `rm -f`, `rm -rf`): these commands may be aliased to `-i` and hang waiting for input.
-
-Archived planning docs: `docs/sre-agent/` (superseded by #1248).

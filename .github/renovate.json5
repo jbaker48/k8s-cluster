@@ -448,7 +448,7 @@
     {
       "customType": "regex",
       // ARC runner images are pinned inside Flux HelmRelease inline values.
-      // Tracking rationale and incident references: docs/sre-agent/AUTOMERGE-OWNER.md#arc-runner-image-tracking.
+      // Tracking rationale and incident references: docs/operations/arc-runner-images.md.
       "description": ["ARC runner image pinned inside Flux HelmRelease inline values"],
       "managerFilePatterns": ["/(^|/)kubernetes/apps/arc-runners(-dind)?/.+\\.ya?ml(?:\\.j2)?$/"],
       "matchStrings": [

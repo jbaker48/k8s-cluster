@@ -43,6 +43,7 @@ wiki
 
 .sisyphus
 .planning
+docs/superpowers/
 
 # Agent workflow output
 .lane-out/

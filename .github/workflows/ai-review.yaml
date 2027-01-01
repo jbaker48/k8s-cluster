@@ -159,6 +159,9 @@ jobs:
           echo "path=$out" >> "$GITHUB_OUTPUT"
         env:
           HEAD_REF: ${{ steps.pr.outputs.head_ref }}
+          HEAD_SHA: ${{ steps.pr.outputs.head_sha }}
+          # Lets the script ask konflate to render this PR now.
+          KONFLATE_PUSH_TOKEN: ${{ secrets.KONFLATE_PUSH_TOKEN }}
           PR_NUMBER: ${{ steps.pr.outputs.pr_number }}
 
       - name: AI PR Review
@@ -179,7 +182,7 @@ jobs:
           ai-fallback-model: qwen3-plus
           ai-fallback-api-key: ${{ secrets.PR_REVIEWER_LITELLM_KEY }}
           on-model-failure: notice
-          tool-max-requests: "4"
+          tool-max-requests: "10"
           tool-max-rounds: "2"
           tool-loop-wall-clock-sec: "180"
           tool-request-timeout-sec: "15"
@@ -199,6 +202,21 @@ jobs:
           verdict-policy: model
           inline-findings: "false"
           ci-status-check: "false"
+
+      # Tool names and status only: this log is public.
+      - name: Show tool call outcomes
+        if: ${{ always() && steps.review.outputs.tool-calls != '' }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+
+          for call in json.loads(os.environ["TOOL_CALLS"]):
+              print(f"{call['tier']}\t{call['tool']}\t{call['status']}")
+          PY
+        env:
+          TOOL_CALLS: ${{ steps.review.outputs.tool-calls }}
 
       - name: Show konflate evidence
         if: ${{ always() && steps.prompt.outputs.path != '' }}

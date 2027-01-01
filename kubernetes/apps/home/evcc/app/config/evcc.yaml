@@ -32,13 +32,38 @@ meters:
   #   host: {{ .EVCC_ENPHASE_IP }}
   #   token: {{ .EVCC_ENPHASE_ACCESS_TOKEN }}
 
+  # Custom copy of the sigenergy grid template without phase currents and
+  # voltages: this firmware predates Modbus protocol v2.10 and rejects registers
+  # 30292-30303. Switch back to the template after a firmware update.
+  # https://github.com/evcc-io/evcc/pull/36900
   - name: my_grid
-    type: template
-    template: sigenergy
-    usage: grid
-    host: {{ .EVCC_SIGEN_IP }}
-    port: 502 # Port, optional
-    id: 1 # ID, optional
+    type: custom
+    power:
+      source: modbus
+      uri: "{{ .EVCC_SIGEN_IP }}:502"
+      id: 247
+      register:
+        address: 30005
+        type: holding
+        decode: int32
+    energy:
+      source: modbus
+      uri: "{{ .EVCC_SIGEN_IP }}:502"
+      id: 247
+      register:
+        address: 30216
+        type: holding
+        decode: uint64
+      scale: 0.01
+    returnenergy:
+      source: modbus
+      uri: "{{ .EVCC_SIGEN_IP }}:502"
+      id: 247
+      register:
+        address: 30220
+        type: holding
+        decode: uint64
+      scale: 0.01
 
   - name: my_pv
     type: template
@@ -46,6 +71,8 @@ meters:
     usage: pv
     host: {{ .EVCC_ENPHASE_IP }}
     token: {{ .EVCC_ENPHASE_ACCESS_TOKEN }}
+    # the gateway can take over 8s to answer, the default timeout is 10s
+    timeout: 30s
 
   - name: my_battery
     type: template

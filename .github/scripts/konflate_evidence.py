@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Print konflate's rendered-diff summary for the AI Review workflow.
 
-Calls konflate's MCP endpoint (initialize, notifications/initialized, then
+With KONFLATE_PUSH_TOKEN and HEAD_SHA set, first asks konflate to render the
+PR now and waits for that head, so the review doesn't depend on konflate's
+periodic refresh. Then calls konflate's MCP endpoint (initialize, notifications/initialized, then
 tools/call get_pr_summary) for the PR in $PR_NUMBER and prints a Markdown
 section on stdout, which the workflow appends to the review instructions.
 
@@ -25,6 +27,8 @@ PROTOCOL_VERSION = "2025-06-18"
 REQUEST_TIMEOUT_SEC = 12
 # Keeps one large PR from filling the model's context.
 MAX_MESSAGE_CHARS = 15000
+RENDER_WAIT_SEC = 120
+RENDER_POLL_SEC = 3
 
 
 def log(msg):
@@ -114,6 +118,52 @@ def tool_text(result):
     return "\n".join(parts).strip()
 
 
+def render_head(pr_number, mcp_url, token, head_sha):
+    """Ask konflate to render the PR and wait for head_sha.
+
+    Returns False when konflate has nothing current for that head. If the
+    refresh request itself fails, returns True so the caller reads whatever
+    konflate already has.
+    """
+    api = f"{mcp_url.removesuffix('/mcp')}/api/prs/{pr_number}"
+    refresh = urllib.request.Request(
+        f"{api}/refresh",
+        headers={"Authorization": f"Bearer {token}", "User-Agent": USER_AGENT},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(refresh, timeout=REQUEST_TIMEOUT_SEC):
+            pass
+    except (urllib.error.URLError, OSError) as exc:
+        log(f"refresh request failed ({type(exc).__name__}: {exc})")
+        return True
+
+    deadline = time.monotonic() + RENDER_WAIT_SEC
+    while True:
+        try:
+            req = urllib.request.Request(
+                f"{api}/diff", headers={"User-Agent": USER_AGENT}
+            )
+            with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT_SEC) as resp:
+                env = json.load(resp)
+            status = env.get("status")
+            if env.get("hidden"):
+                log("konflate excludes this PR from rendering")
+                return False
+            # A failed first render has no diff; the summary reports the error.
+            if status == "error":
+                return True
+            # An older head's diff stays "ready" until the new render finishes.
+            if status == "ready" and (env.get("diff") or {}).get("headSha") == head_sha:
+                return True
+        except (urllib.error.URLError, OSError, ValueError) as exc:
+            log(f"render status check failed ({type(exc).__name__}: {exc})")
+        if time.monotonic() >= deadline:
+            log(f"no render of {head_sha} after {RENDER_WAIT_SEC}s")
+            return False
+        time.sleep(RENDER_POLL_SEC)
+
+
 def collect(pr_number, url):
     client = McpClient(url)
     init = client.request(
@@ -158,8 +208,13 @@ def main():
         emit("")
         return 0
     url = os.environ.get("KONFLATE_MCP_URL", "").strip() or DEFAULT_URL
+    token = os.environ.get("KONFLATE_PUSH_TOKEN", "").strip()
+    head_sha = os.environ.get("HEAD_SHA", "").strip()
     try:
-        summary = collect(pr_number, url)
+        current = True
+        if token and head_sha:
+            current = render_head(pr_number, url, token, head_sha)
+        summary = collect(pr_number, url) if current else ""
     except (urllib.error.URLError, OSError, ValueError, RuntimeError) as exc:
         log(f"konflate unavailable ({type(exc).__name__}: {exc})")
         summary = ""

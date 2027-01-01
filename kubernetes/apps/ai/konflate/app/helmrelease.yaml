@@ -19,6 +19,9 @@ spec:
       strategy: rollback
       retries: 3
   values:
+    # Restart when konflate-secret changes; the env is only read at startup.
+    deploymentAnnotations:
+      reloader.stakater.com/auto: "true"
     config:
       repo: "github://jbaker48/k8s-cluster"
       clusterPath: ""

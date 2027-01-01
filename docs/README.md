@@ -21,6 +21,7 @@ Day-to-day operations, monitoring, and troubleshooting
 - **[troubleshooting.md](./operations/troubleshooting.md)** - Common troubleshooting commands
 - **[postgres.md](./operations/postgres.md)** - PostgreSQL database operations
 - **[pvc.md](./operations/pvc.md)** - Persistent Volume Claims monitoring
+- **[arc-runner-images.md](./operations/arc-runner-images.md)** - ARC runner image tracking
 
 ### 🛠️ [Development](./development/)
 Development guidelines and tools

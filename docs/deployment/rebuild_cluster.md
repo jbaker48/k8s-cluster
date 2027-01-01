@@ -124,9 +124,10 @@ task talos:reset -- --force
 
 ### Storage (Miroir)
 
-Storage is now Miroir (it replaced Rook-Ceph in November 2026). For a rebuild, follow
-Task 9 of `docs/superpowers/plans/2026-11-28-ceph-to-miroir-rebuild.md`:
-wipe the data disks with `talosctl wipe disk` before Miroir starts. For a
+Storage is now Miroir (it replaced Rook-Ceph in November 2026). On a rebuild, wipe the
+Miroir data disks before Miroir starts. On each node, identify them with
+`talosctl -n <ip> get discoveredvolumes`, then run
+`talosctl -n <ip> wipe disk <device>`. Never wipe the install disk. For a
 volume reported as outdated, see `docs/runbooks/miroir-volume-outdated.md`.
 
 ---

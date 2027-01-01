@@ -176,7 +176,7 @@ jobs:
           pr-number: ${{ steps.pr.outputs.pr_number }}
           ai-base-url: "https://litellm.${{ secrets.SECRET_DOMAIN }}/v1"
           ai-api-format: openai
-          ai-model: deepseek-v4-flash
+          ai-model: deepseek-v4.1-flash
           ai-api-key: ${{ secrets.PR_REVIEWER_LITELLM_KEY }}
           ai-max-tokens: "16000"
           ai-fallback-model: qwen3-plus

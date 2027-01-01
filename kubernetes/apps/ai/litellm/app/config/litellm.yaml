@@ -11,6 +11,17 @@ model_list:
         quality_tier: 1
         strengths: ["code_generation", "code_understanding", "general"]
 
+# Pinned to a dated release. Used by the router pools and by
+# .github/workflows/ai-review.yaml.
+  - model_name: deepseek-v4.1-flash
+    litellm_params:
+      model: openrouter/deepseek/deepseek-v4.1-flash-1214
+      api_key: {{ .LITELLM_OPENROUTER_API_KEY }}
+    model_info:
+      adaptive_router_preferences:
+        quality_tier: 1
+        strengths: ["code_generation", "code_understanding", "general"]
+
   - model_name: deepseek-v4-pro
     litellm_params:
       model: openrouter/deepseek/deepseek-v4-pro
@@ -146,15 +157,6 @@ model_list:
       api_key: {{ .LITELLM_OPENROUTER_API_KEY }}
       reasoning_effort: high
 
-# -*= AI Review =*-
-# Model for .github/workflows/ai-review.yaml, pinned to a dated release.
-# Not in any router pool.
-
-  - model_name: deepseek-v4.1-flash
-    litellm_params:
-      model: openrouter/deepseek/deepseek-v4.1-flash-1214
-      api_key: {{ .LITELLM_OPENROUTER_API_KEY }}
-
 # -*= Adaptive router aliases =*-
 # adaptive_router_config must be inside litellm_params (not auto_router_config — that's a file path)
 
@@ -171,7 +173,7 @@ model_list:
     litellm_params:
       model: auto_router/adaptive_router
       adaptive_router_config:
-        available_models: ["deepseek-v4-flash", "qwen3-flash", "kimi-latest"]
+        available_models: ["deepseek-v4.1-flash", "qwen3-flash", "kimi-latest"]
         weights:
           quality: 0.2
           cost: 0.8
@@ -207,7 +209,7 @@ model_list:
     litellm_params:
       model: auto_router/adaptive_router
       adaptive_router_config:
-        available_models: ["qwen3-coder", "deepseek-v4-flash"]
+        available_models: ["qwen3-coder", "deepseek-v4.1-flash"]
         weights:
           quality: 0.45
           cost: 0.55
@@ -225,7 +227,7 @@ model_list:
     litellm_params:
       model: auto_router/adaptive_router
       adaptive_router_config:
-        available_models: ["qwen3-flash", "deepseek-v4-flash", "kimi-latest"]
+        available_models: ["qwen3-flash", "deepseek-v4.1-flash", "kimi-latest"]
         weights:
           quality: 0.05
           cost: 0.95
@@ -234,7 +236,7 @@ model_list:
     litellm_params:
       model: auto_router/adaptive_router
       adaptive_router_config:
-        available_models: ["qwen3-flash", "deepseek-v4-flash"]
+        available_models: ["qwen3-flash", "deepseek-v4.1-flash"]
         weights:
           quality: 0.2
           cost: 0.8

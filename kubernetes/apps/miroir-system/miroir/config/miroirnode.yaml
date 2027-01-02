@@ -28,16 +28,3 @@ spec:
     - name: default
       lvmthin:
         device: /dev/disk/by-id/ata-CT500MX500SSD1_2403E88F7DD2
----
-# talos04 has no spare disk. Miroir only mounts volumes on nodes that have a
-# MiroirNode, so it gets a pool that no StorageClass selects: it attaches
-# volumes diskless and never holds a replica.
-apiVersion: miroir.home-operations.com/v1alpha1
-kind: MiroirNode
-metadata:
-  name: talos04
-spec:
-  pools:
-    - name: client-only
-      loopfile:
-        baseDir: /var/lib/miroir

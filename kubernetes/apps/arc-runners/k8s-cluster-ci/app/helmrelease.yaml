@@ -37,20 +37,6 @@ spec:
       spec:
         serviceAccountName: k8s-cluster-ci
         automountServiceAccountToken: false
-        # talos04 is dedicated to CI (tools/node-feature-discovery/rules/ci-runner-slots.yaml).
-        affinity:
-          nodeAffinity:
-            preferredDuringSchedulingIgnoredDuringExecution:
-              - weight: 100
-                preference:
-                  matchExpressions:
-                    - key: kubernetes.io/hostname
-                      operator: In
-                      values: ["talos04"]
-        tolerations:
-          - key: ci.home.arpa/dedicated
-            operator: Exists
-            effect: PreferNoSchedule
         # cluster-internal CoreDNS forwards "." straight to the node resolver
         # and has no zone delegation for ${SECRET_DOMAIN} to k8s-gateway, so
         # in-cluster pods can't resolve litellm.${SECRET_DOMAIN} via kube-dns

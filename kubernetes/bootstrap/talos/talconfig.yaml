@@ -50,15 +50,18 @@ nodes:
             addresses:
               - 192.168.10.11/32
 
+  # Dell OptiPlex 7090, replaced the NUC in Jan 2027. System disk is the Patriot
+  # P320 NVMe; the Timetec SATA SSD (Miroir pool) must never be selected.
   - hostname: "talos02"
     ipAddress: "10.20.0.15"
     installDiskSelector:
-      model: "Patriot M.2 P320 512GB"
+      serial: "P320WCB26072202703"
     # talosImageURL: factory.talos.dev/installer/176603246fc5e700eec6b7044a57dd2bd0521b1d8da6e335c5c24bd66dafba4b
     controlPlane: true
     networkInterfaces:
+      # Onboard Intel I219-LM (enp0s31f6)
       - deviceSelector:
-          hardwareAddr: "c8:a3:62:b7:5a:24"
+          hardwareAddr: "90:8d:6e:8a:b8:93"
         dhcp: false
         addresses:
           - "10.20.0.15/24"
